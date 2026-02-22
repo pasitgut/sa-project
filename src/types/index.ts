@@ -14,7 +14,7 @@ export interface UserProfile {
   postTestScore: number | null;
   certificateUnlocked: boolean | null;
   certificatedAt: Timestamp;
-  serveyCompleted: boolean | null;
+  surveyCompleted: boolean | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -61,7 +61,7 @@ export interface SimulationScenario {
   id: string;
   title: string;
   description: string;
-
+  question: string;
   images: {
     patient: string;
     info: string;

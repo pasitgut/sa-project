@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useScenario } from "@/hooks/useScenario"; // 👈 เพิ่ม
+import ProtectedRoute from "@/components/layout/ProtectedRoute";
 
 export default function SimulationPage() {
   const router = useRouter();
@@ -41,23 +42,25 @@ export default function SimulationPage() {
   }, [profile]);
 
   return (
-    <div
-      className="min-h-screen w-full bg-cover bg-center bg-no-repeat bg-fixed relative overflow-hidden font-sans flex flex-col"
-      style={{ backgroundImage: "url('/assets/background.png')" }}
-    >
-      <Navbar />
+    <ProtectedRoute>
+      <div
+        className="min-h-screen w-full bg-cover bg-center bg-no-repeat bg-fixed relative overflow-hidden font-sans flex flex-col"
+        style={{ backgroundImage: "url('/assets/background.png')" }}
+      >
+        <Navbar />
 
-      <div className="flex-1 overflow-y-auto container mx-auto px-4 lg:px-20 content-center">
-        {stage === 1 && (
-          <StageDiagnosis scenario={scenario} onNext={() => setStage(2)} />
-        )}
+        <div className="flex-1 overflow-y-auto container mx-auto px-4 lg:px-20 content-center">
+          {stage === 1 && (
+            <StageDiagnosis scenario={scenario} onNext={() => setStage(2)} />
+          )}
 
-        {stage === 2 && (
-          <StageOrdering scenario={scenario} onNext={() => setStage(3)} />
-        )}
+          {stage === 2 && (
+            <StageOrdering scenario={scenario} onNext={() => setStage(3)} />
+          )}
 
-        {stage === 3 && <StageSuccess />}
+          {stage === 3 && <StageSuccess />}
+        </div>
       </div>
-    </div>
+    </ProtectedRoute>
   );
 }

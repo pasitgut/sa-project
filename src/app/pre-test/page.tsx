@@ -88,7 +88,11 @@ export default function PreTestPage() {
         <Navbar />
 
         {isFinished ? (
-          <ScoreSummary score={score} totalQuestions={questions.length} />
+          <ScoreSummary
+            score={score}
+            totalQuestions={questions.length}
+            type="pretest"
+          />
         ) : (
           <main className="max-w-4xl mx-auto px-4 pt-4">
             <div className="relative text-center mb-10">

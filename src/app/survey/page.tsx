@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import ProtectedRoute from "@/components/layout/ProtectedRoute";
 import Navbar from "@/components/layout/Navbar";
 import { saveSurveyResult } from "@/lib/firebase/firestore";
+import { generateCertificate } from "@/lib/generateCertificate";
 
 const confidenceQuestions = [
   "จัดท่าผู้ป่วยเพื่อฟังเสียงปอด",
@@ -33,19 +34,22 @@ export default function SurveyPage() {
   const { user, profile } = useAuth();
 
   useEffect(() => {
-    if (!user && !profile) return;
-    const init = async () => {
-      // ตรวจสอบว่าทำ Post-test หรือยัง ถ้ายังให้เด้งไปหน้าแรก
-      if (profile && !profile.postTestCompleted) {
-        router.push("/");
-        return;
-      }
-    };
-    init();
+    if (!user || !profile) return;
+
+    if (!profile.postTestCompleted) {
+      router.replace("/");
+      return;
+    }
+
+    if (profile.surveyCompleted) {
+      router.replace("/");
+      return;
+    }
   }, [user, profile, router]);
 
   const [isSaving, setIsSaving] = useState(false);
-
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [isGeneratingCert, setIsGeneratingCert] = useState(false);
   // เก็บสถานะคำตอบ
   const [confidenceRatings, setConfidenceRatings] = useState<number[]>(
     new Array(5).fill(0),
@@ -88,8 +92,7 @@ export default function SurveyPage() {
       // บันทึกลง Firebase
       if (profile?.uid) {
         await saveSurveyResult(profile.uid, payload);
-        alert("ขอบคุณสำหรับข้อเสนอแนะครับ");
-        router.push("/");
+        setIsCompleted(true);
       }
     } catch (error) {
       console.error("Error saving survey:", error);
@@ -99,6 +102,77 @@ export default function SurveyPage() {
     }
   };
 
+  const handleGenerateCertificate = async () => {
+    if (!user) return;
+    setIsGeneratingCert(true);
+
+    const formattedDate = profile?.certificatedAt
+      ? profile.certificatedAt.toDate().toLocaleDateString("th-TH", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
+      : new Date().toLocaleDateString("th-TH", {
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        });
+
+    try {
+      await generateCertificate({
+        recipientName: user.displayName ?? "",
+        dateText: formattedDate,
+        backgroundSrc: "/images/certificate-template.png",
+      });
+    } catch (error) {
+      console.error("Error generating certificate:", error);
+    } finally {
+      setIsGeneratingCert(false);
+    }
+  };
+
+  if (isCompleted) {
+    return (
+      <ProtectedRoute>
+        <div
+          className="min-h-screen w-full bg-cover bg-center bg-no-repeat bg-fixed py-12 px-4"
+          style={{ backgroundImage: "url('/assets/background.png')" }}
+        >
+          <Navbar />
+          <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-blue-50 to-white">
+            <div className="bg-white p-10 rounded-3xl shadow-xl text-center">
+              <h2 className="text-2xl font-bold text-[#2D8CBA] mb-3">
+                ส่งแบบประเมินเรียบร้อยแล้ว
+              </h2>
+
+              <p className="text-gray-500 mb-8">
+                ขอบคุณสำหรับความคิดเห็นของคุณ
+                <br />
+                คุณสามารถดาวน์โหลดเกียรติบัตรได้ด้านล่าง
+              </p>
+
+              <button
+                onClick={handleGenerateCertificate}
+                disabled={isGeneratingCert}
+                className="w-full bg-[#2D8CBA] text-white py-4 rounded-2xl text-lg font-bold shadow-lg hover:scale-105 transition-all disabled:bg-gray-400"
+              >
+                {isGeneratingCert
+                  ? "กำลังสร้างไฟล์..."
+                  : "ดาวน์โหลดเกียรติบัตร"}
+              </button>
+
+              <button
+                onClick={() => router.replace("/")}
+                className="w-full mt-4 border border-gray-300 py-3 rounded-2xl text-gray-600 hover:bg-gray-50 transition-all"
+              >
+                กลับหน้าหลัก
+              </button>
+            </div>
+          </div>
+        </div>
+      </ProtectedRoute>
+    );
+  }
   return (
     <ProtectedRoute>
       <Navbar />

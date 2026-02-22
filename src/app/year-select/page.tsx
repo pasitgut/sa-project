@@ -53,7 +53,7 @@ export default function YearSelectPage() {
         </p>
 
         <div className="grid grid-cols-3 gap-3 mb-8">
-          {[1, 2, 3, 4, 5, 6].map((year) => (
+          {[1, 2, 3, 4].map((year) => (
             <button
               key={year}
               onClick={() => setSelectedYear(year)}

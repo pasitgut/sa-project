@@ -11,7 +11,6 @@ const Navbar = () => {
   const { user, profile, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-
   const handleLogout = async () => {
     setOpen(false);
     setMobileOpen(false);
@@ -25,10 +24,10 @@ const Navbar = () => {
 
     const formattedDate = profile?.certificatedAt
       ? profile?.certificatedAt.toDate().toLocaleDateString("th-TH", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })
       : "";
     try {
       await generateCertificate({
@@ -57,8 +56,8 @@ const Navbar = () => {
         <Link href="/" className="hover:underline">
           Home
         </Link>
-        {!profile?.serveyCompleted && profile?.postTestCompleted && (
-          <Link href="/servey" className="hover:underline">
+        {!profile?.surveyCompleted && profile?.postTestCompleted && (
+          <Link href="/survey" className="hover:underline">
             Servey
           </Link>
         )}
@@ -119,7 +118,7 @@ const Navbar = () => {
           <Link href="/" onClick={() => setMobileOpen(false)}>
             Home
           </Link>
-          {!profile?.serveyCompleted && profile?.postTestCompleted && (
+          {!profile?.surveyCompleted && profile?.postTestCompleted && (
             <Link href="/servey" className="hover:underline">
               Servey
             </Link>
