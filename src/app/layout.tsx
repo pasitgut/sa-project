@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Prompt } from "next/font/google";
 import "./globals.css";
-import { AuthProviderContext } from "@/context/AuthContext";
+import AuthInitializer from "@/components/auth/AuthInitializer";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const prompt = Prompt({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["thai", "latin"],
+  variable: "--font-prompt",
 });
 
 export const metadata: Metadata = {
   title: "Lung Sounds Tutor",
+  description: "ระบบสื่อการเรียนรู้เสียงปอด",
 };
 
 export default function RootLayout({
@@ -24,10 +21,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="th">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        <AuthProviderContext>{children}</AuthProviderContext>
+      <body className={`${prompt.variable} font-sans antialiased`}>
+        <AuthInitializer>{children}</AuthInitializer>
       </body>
     </html>
   );

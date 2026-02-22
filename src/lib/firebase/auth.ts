@@ -2,43 +2,50 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
-  signOut as _signOut,
+  signOut as firebaseSignOut,
+  User,
+  onAuthStateChanged,
 } from "firebase/auth";
 import { removeSession } from "../actions/auth";
 import { auth } from "./firebase";
 
-export const signInWithGoogle = async () => {
-  const googleProvider = new GoogleAuthProvider();
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({
+  prompt: "select_account",
+  hd: "kkumail.com",
+});
 
-  googleProvider.setCustomParameters({
-    prompt: "select_account",
-    hd: "kkumail.com",
-  });
-
+export const signInWithGoogle = async (): Promise<{
+  success: boolean;
+  error?: string;
+  user?: User;
+}> => {
   try {
-    const result = await signInWithPopup(auth, googleProvider);
-    if (!result || !result.user) {
-      throw new Error("Google sign in failed.");
+    const result = await signInWithPopup(auth, provider);
+    const user = result.user;
+
+    if (!user.email?.endsWith("@kkumail.com")) {
+      await firebaseSignOut(auth);
+      return {
+        success: false,
+        error: "กรุณาใช้อีเมล @kkumail.com เท่านั้น",
+      };
     }
 
-    const email = result.user.email;
-    if (!email || !email.endsWith("@kkumail.com")) {
-      await _signOut(auth);
-      throw new Error("Access Denied: อนุญาเฉพาะ kkumail.com เท่านั้น");
-    }
-    return result.user;
-  } catch (err) {
-    console.error("Error signing in with Google.", err);
-    throw err;
+    return { success: true, user: user };
+  } catch (error: unknown) {
+    const err = error as { code?: string; message?: string };
+    return {
+      success: false,
+      error: err.message || "เกิดข้อผิดพลาดในการเข้าสู่ระบบ",
+    };
   }
 };
 
-export const signOut = async () => {
-  try {
-    await _signOut(auth);
-    await removeSession();
-  } catch (err) {
-    console.error("Error signing out. ", err);
-    throw err;
-  }
+export const signOut = async (): Promise<void> => {
+  await firebaseSignOut(auth);
+};
+
+export const onAuthChange = async (callback: (user: User | null) => void) => {
+  return onAuthStateChanged(auth, callback);
 };

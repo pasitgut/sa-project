@@ -1,3 +1,5 @@
+import { useRouter } from "next/navigation";
+
 interface ScoreSummaryProps {
   score: number;
   totalQuestions: number;
@@ -7,6 +9,7 @@ const ScoreSummary: React.FC<ScoreSummaryProps> = ({
   score,
   totalQuestions,
 }) => {
+  const router = useRouter();
   return (
     <div className="flex flex-col items-center justify-center mt-20 px-4">
       <div className="bg-white p-10 rounded-2xl shadow-lg text-center max-w-md w-full">
@@ -21,7 +24,7 @@ const ScoreSummary: React.FC<ScoreSummaryProps> = ({
         </div>
 
         <button
-          onClick={() => console.log("Back to home")}
+          onClick={() => router.replace("/")}
           className="w-full py-3 bg-[#1E74BC] text-white rounded-xl font-bold text-lg hover:bg-[#165a96] transition-all shadow-md hover:shadow-lg"
         >
           กลับหน้าหลัก

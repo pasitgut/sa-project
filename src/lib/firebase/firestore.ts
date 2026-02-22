@@ -1,33 +1,145 @@
-import { UserProfile } from "@/types/user";
-import { db } from "./firebase";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { User } from "firebase/auth";
+import { ExamResult, ScenarioResult, UserProfile } from "@/types";
+import {
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from "firebase/firestore";
+import { db, getFirebaseDb } from "./firebase";
 
-export const getUserProfile = async (
-  uid: string,
-): Promise<UserProfile | null> => {
-  const docRef = doc(db, "users", uid);
+export async function getUserProfile(uid: string): Promise<UserProfile | null> {
+  const docRef = doc(getFirebaseDb()!, "users", uid);
   const docSnap = await getDoc(docRef);
-
   if (docSnap.exists()) {
     return docSnap.data() as UserProfile;
-  } else {
-    return null;
   }
-};
+  return null;
+}
 
-export const createUserProfile = async (user: User) => {
-  const docRef = doc(db, "users", user.uid);
-  const newProfile = {};
+export async function createUserProfile(
+  uid: string,
+  data: { email: string; displayName: string; photoURL: string },
+): Promise<void> {
+  const docRef = doc(getFirebaseDb()!, "users", uid);
+  const existing = await getDoc(docRef);
+  if (existing.exists()) return;
 
-  await setDoc(docRef, newProfile, { merge: true });
-  return newProfile;
-};
+  await setDoc(docRef, {
+    uid,
+    email: data.email,
+    displayName: data.displayName,
+    photoURL: data.photoURL,
+    year: null,
+    preTestCompleted: false,
+    preTestSetId: null,
+    preTestScore: null,
+    simulationCompleted: false,
+    postTestCompleted: false,
+    postTestScore: null,
+    surveyCompleted: false,
+    certificateUnlocked: false,
+    certificatedAt: null,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
+}
 
-export const saveFirstAttemptEaxm = async () => {
-  const newResult = {
-    uid: "",
-  };
-};
+export async function updateUserYear(uid: string, year: number): Promise<void> {
+  const docRef = doc(getFirebaseDb()!, "users", uid);
+  await updateDoc(docRef, { year, updatedAt: serverTimestamp() });
+}
 
-export const saveFirstAttemptSimulation = async () => {};
+export async function saveExamResult(
+  uid: string,
+  type: "pretest" | "posttest",
+  result: ExamResult,
+): Promise<void> {
+  const docId = `${uid}_${type}`;
+  const docRef = doc(getFirebaseDb()!, "examResults", docId);
+  const existing = await getDoc(docRef);
+
+  if (existing.exists()) return;
+
+  await setDoc(docRef, {
+    ...result,
+    completedAt: serverTimestamp(),
+  });
+
+  const userRef = doc(getFirebaseDb()!, "users", uid);
+  if (type === "pretest") {
+    await updateDoc(userRef, {
+      preTestCompleted: true,
+      preTestSetId: result.setId,
+      preTestScore: result.score,
+      updatedAt: serverTimestamp(),
+    });
+  } else {
+    await updateDoc(userRef, {
+      postTestCompleted: true,
+      postTestScore: result.score,
+      updatedAt: serverTimestamp(),
+    });
+  }
+}
+
+export async function getExamResult(
+  uid: string,
+  type: "pretest" | "posttest",
+): Promise<ExamResult | null> {
+  const docId = `${uid}_${type}`;
+  const docRef = doc(getFirebaseDb()!, "examResults", docId);
+  const docSnap = await getDoc(docRef);
+  if (docSnap.exists()) {
+    return docSnap.data() as ExamResult;
+  }
+
+  return null;
+}
+
+export async function saveSimulationResult(
+  uid: string,
+  result: ScenarioResult,
+): Promise<void> {
+  const docRef = doc(getFirebaseDb()!, "simulationResults", uid);
+  const existing = await getDoc(docRef);
+
+  if (existing.exists()) return;
+
+  await setDoc(docRef, {
+    ...result,
+    completedAt: serverTimestamp(),
+  });
+
+  const userRef = doc(getFirebaseDb()!, "users", uid);
+  await updateDoc(userRef, {
+    simulationCompleted: true,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+export async function saveSurveyResult(
+  uid: string,
+  payload: {
+    confidence: number[];
+    satisfaction: number[];
+    comment?: string;
+  },
+): Promise<void> {
+  const docRef = doc(getFirebaseDb()!, "serveyResults", uid);
+
+  const existing = await getDoc(docRef);
+
+  if (existing.exists()) return;
+
+  await setDoc(docRef, {
+    ...payload,
+    completedAt: serverTimestamp(),
+  });
+
+  const userRef = doc(getFirebaseDb()!, "users", uid);
+  await updateDoc(userRef, {
+    serveyCompleted: true,
+    updatedAt: serverTimestamp(),
+  });
+}

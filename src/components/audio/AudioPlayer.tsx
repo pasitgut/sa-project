@@ -14,21 +14,24 @@ export default function AudioPlayer({ src }: AudioPlayerProps) {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-  });
+
+    audio.pause();
+    audio.currentTime = 0;
+    setIsPlaying(false);
+  }, [src]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
     if (!audio) return;
 
-    // if (isPlaying) {
-    //   audio.pause();
-    // } else {
-    //   audio.currentTime = 0;
-    //   audio.play();
-    // }
-    audio.currentTime = 0;
-    audio.play();
-    // setIsPlaying(!isPlaying);
+    if (isPlaying) {
+      audio.pause();
+    } else {
+      audio.currentTime = 0;
+      audio.play();
+    }
+
+    setIsPlaying(!isPlaying);
   };
   return (
     <div>

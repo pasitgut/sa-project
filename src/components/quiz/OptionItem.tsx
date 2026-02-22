@@ -1,10 +1,11 @@
-import { Option } from "@/types/quiz";
 import React from "react";
 
 interface OptionItemProps {
-  option: Option;
+  label: string;
+  optionIndex: number;
   isSelected: boolean;
-  onSelect: (id: string) => void;
+  onSelect: (optionIndex: number) => void;
+  type?: "single" | "multiple"; // เพิ่ม type
 }
 
 const CheckIcon = () => (
@@ -20,13 +21,15 @@ const CheckIcon = () => (
 );
 
 const OptionItem: React.FC<OptionItemProps> = ({
-  option,
+  label,
+  optionIndex,
   isSelected,
   onSelect,
+  type = "multiple", // default เป็น multiple
 }) => {
   return (
     <div
-      onClick={() => onSelect(option.id)}
+      onClick={() => onSelect(optionIndex)}
       className={`
         flex items-center gap-4 p-3 rounded-xl cursor-pointer transition-all duration-200 group border
         ${
@@ -36,23 +39,36 @@ const OptionItem: React.FC<OptionItemProps> = ({
         }
       `}
     >
+      {/* Indicator */}
       <div
         className={`
-        w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-200 shrink-0
-        ${
-          isSelected
-            ? "bg-[#1E74BC] border-[#1E74BC] scale-110"
-            : "bg-white border-blue-200 group-hover:border-[#1E74BC]"
-        }
-      `}
+          ${type === "single" ? "w-8 h-8 rounded-full" : "w-8 h-8 rounded-full"}
+          flex items-center justify-center border-2 transition-all duration-200 shrink-0
+          ${
+            isSelected
+              ? "bg-[#1E74BC] border-[#1E74BC]"
+              : "bg-white border-blue-200 group-hover:border-[#1E74BC]"
+          }
+        `}
       >
-        {isSelected && <CheckIcon />}
+        {type === "multiple" && isSelected && <CheckIcon />}
+
+        {type === "single" && (
+          <div
+            className={`
+              w-3 h-3 rounded-full transition-all duration-200
+              ${isSelected ? "bg-white scale-100" : "scale-0"}
+            `}
+          />
+        )}
       </div>
 
       <span
-        className={`text-xl font-medium transition-colors ${isSelected ? "text-[#1E74BC]" : "text-blue-900"}`}
+        className={`text-xl font-medium transition-colors ${
+          isSelected ? "text-[#1E74BC]" : "text-blue-900"
+        }`}
       >
-        {option.label}
+        {label}
       </span>
     </div>
   );

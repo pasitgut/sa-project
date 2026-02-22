@@ -1,106 +1,143 @@
-import { Question, QuizState } from "@/types/quiz";
 import { useEffect, useMemo, useState } from "react";
+import { ExamSet, Question, ExamAnswer, ExamResult } from "@/types";
+import { calculateTotalScore } from "@/lib/scoring";
+import { saveExamResult } from "@/lib/firebase/firestore";
+import { useAuth } from "./useAuth";
 
-const shuffleArray = <T>(array: T[]): T[] => {
-  const shuffle = [...array];
-  for (let i = shuffle.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffle[i], shuffle[j]] = [shuffle[j], shuffle[i]];
-  }
-  return shuffle;
-};
+interface QuizState {
+  setId: number;
+  questions: Question[];
+  currentQuestionIndex: number;
+  answers: ExamAnswer[];
+  score: number;
+  isFinished: boolean;
+  type: "pretest" | "posttest";
+}
 
-export const useQuiz = (sourceQuestions: Question[]) => {
+export const useQuiz = (examSet: ExamSet | null) => {
+  const { user, profile, refreshProfile } = useAuth();
   const [state, setState] = useState<QuizState>({
+    setId: 0,
     questions: [],
     currentQuestionIndex: 0,
-    userAnswer: {},
+    answers: [],
     score: 0,
     isFinished: false,
+    type: "pretest",
   });
 
+  // โหลดคำถามจาก examSet
   useEffect(() => {
-    console.log("Source Questions: ", sourceQuestions);
-    const shuffled = shuffleArray(sourceQuestions).slice(0, 10);
-    setState((prev) => ({ ...prev, questions: shuffled }));
-  }, [sourceQuestions]);
+    if (!examSet) return;
+    setState({
+      setId: examSet.id,
+      questions: examSet.questions,
+      currentQuestionIndex: 0,
+      answers: [],
+      score: 0,
+      isFinished: false,
+      type: examSet.examType,
+    });
+  }, [examSet]);
 
   const currentQuestion = state.questions[state.currentQuestionIndex];
-  console.log(currentQuestion);
+
+  // หา index ของคำถามแรกที่ยังไม่ตอบ
   const maxAccessQuestion = useMemo(() => {
     const firstUnanswered = state.questions.findIndex((q) => {
-      const ans = state.userAnswer[q.id];
-      return !ans || ans.length === 0;
+      return !state.answers.find((a) => a.questionId === q.id);
     });
+
     return firstUnanswered === -1
       ? state.questions.length - 1
       : firstUnanswered;
-  }, [state.questions, state.userAnswer]);
+  }, [state.questions, state.answers]);
 
-  const handleOptionSelect = (optionId: string) => {
+  const handleOptionSelect = (optionIndex: number) => {
     if (!currentQuestion) return;
 
     setState((prev) => {
-      const currentAnswers = prev.userAnswer[currentQuestion.id] || [];
-      let newAnswers: string[];
-      const isMultiple = currentQuestion.correctOption.length > 1;
+      const existing = prev.answers.find(
+        (a) => a.questionId === currentQuestion.id,
+      );
 
-      if (!isMultiple) {
-        newAnswers = [optionId];
+      let updatedAnswers: number[] = [];
+
+      if (currentQuestion.type === "single") {
+        updatedAnswers = [optionIndex];
       } else {
-        if (currentAnswers.includes(optionId)) {
-          newAnswers = currentAnswers.filter((id) => id !== optionId);
+        const currentSelected = existing?.selectedAnswers || [];
+
+        if (currentSelected.includes(optionIndex)) {
+          updatedAnswers = currentSelected.filter((i) => i !== optionIndex);
         } else {
-          newAnswers = [...currentAnswers, optionId];
+          updatedAnswers = [...currentSelected, optionIndex];
         }
       }
 
+      const newAnswer: ExamAnswer = {
+        questionId: currentQuestion.id,
+        selectedAnswers: updatedAnswers,
+      };
+
+      const filtered = prev.answers.filter(
+        (a) => a.questionId !== currentQuestion.id,
+      );
+
       return {
         ...prev,
-        userAnswer: {
-          ...prev.userAnswer,
-          [currentQuestion.id]: newAnswers,
-        },
+        answers: [...filtered, newAnswer],
       };
     });
   };
 
   const goToQuestion = (index: number) => {
-    if (index >= 0 && index < state.questions.length) {
-      if (index <= maxAccessQuestion) {
-        setState((prev) => ({ ...prev, currentQuestionIndex: index }));
-      }
+    if (
+      index >= 0 &&
+      index < state.questions.length &&
+      index <= maxAccessQuestion
+    ) {
+      setState((prev) => ({
+        ...prev,
+        currentQuestionIndex: index,
+      }));
     }
   };
 
-  const handleSubmit = () => {
-    if (Object.keys(state.userAnswer).length < state.questions.length) return;
+  const handleSubmit = async () => {
+    if (!user || !profile || !examSet) return null;
 
-    let totalScore = 0;
+    if (state.answers.length < state.questions.length) {
+      return null;
+    }
 
-    state.questions.forEach((q) => {
-      const userAns = state.userAnswer[q.id] || [];
-      const correctAns = q.correctOption;
-
-      const isCorrect =
-        userAns.length === correctAns.length &&
-        userAns.every((val) => correctAns.includes(val));
-
-      if (isCorrect) totalScore += 1;
-    });
+    const totalScore = calculateTotalScore(state.questions, state.answers);
+    console.log("Total Score: ", totalScore);
+    if (state.type === "pretest") {
+      if (!profile?.preTestCompleted) {
+        await saveExamResult(user!.uid, state.type, {
+          setId: state.setId,
+          answers: state.answers,
+          score: totalScore,
+          completedAt: new Date(),
+        });
+        console.log("Save first pretest attempt");
+        await refreshProfile();
+      }
+    } else if (state.type === "posttest") {
+      if (!profile?.postTestCompleted) {
+        await saveExamResult(user!.uid, state.type, {
+          setId: state.setId,
+          answers: state.answers,
+          score: totalScore,
+          completedAt: new Date(),
+        });
+        console.log("Save first posttest attempt");
+        await refreshProfile();
+      }
+    }
 
     setState((prev) => ({ ...prev, isFinished: true, score: totalScore }));
-  };
-
-  const restartQuiz = () => {
-    const shuffled = shuffleArray(sourceQuestions).slice(0, 10);
-    setState({
-      questions: shuffled,
-      currentQuestionIndex: 0,
-      userAnswer: {},
-      score: 0,
-      isFinished: false,
-    });
   };
 
   return {
@@ -110,6 +147,5 @@ export const useQuiz = (sourceQuestions: Question[]) => {
     handleOptionSelect,
     goToQuestion,
     handleSubmit,
-    restartQuiz,
   };
 };

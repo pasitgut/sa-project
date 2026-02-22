@@ -1,11 +1,11 @@
+import { Question, ExamAnswer } from "@/types";
 import React from "react";
-import { Question } from "@/types/quiz";
 
 interface PaginationProps {
   questions: Question[];
   currentIndex: number;
   maxAccessibleIndex: number;
-  userAnswer: Record<number, string[]>;
+  answers: ExamAnswer[];
   onGoToQuestion: (index: number) => void;
   onSubmit: () => void;
 }
@@ -14,18 +14,21 @@ const Pagination: React.FC<PaginationProps> = ({
   questions,
   currentIndex,
   maxAccessibleIndex,
-  userAnswer,
+  answers,
   onGoToQuestion,
   onSubmit,
 }) => {
-  const isAllAnswered = Object.keys(userAnswer).length === questions.length;
+  const isAllAnswered = answers.length === questions.length;
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-3 select-none pb-10">
-      {questions.map((_, index) => {
+      {questions.map((question, index) => {
         const isActive = index === currentIndex;
         const isLocked = index > maxAccessibleIndex;
-        const hasAnswer = userAnswer[questions[index].id]?.length > 0;
+
+        const hasAnswer =
+          answers.find((a) => a.questionId === question.id)?.selectedAnswers
+            .length > 0;
 
         let btnClass =
           "w-10 h-10 rounded-lg text-lg font-bold transition-all duration-200 ";
@@ -45,7 +48,7 @@ const Pagination: React.FC<PaginationProps> = ({
 
         return (
           <button
-            key={index}
+            key={question.id}
             onClick={() => !isLocked && onGoToQuestion(index)}
             disabled={isLocked}
             className={btnClass}
@@ -62,7 +65,7 @@ const Pagination: React.FC<PaginationProps> = ({
           ml-4 px-8 h-10 rounded-lg font-bold text-white transition-all shadow-sm
           ${
             isAllAnswered
-              ? "bg-[#8E99A4] hover:bg-gray-500 cursor-pointer"
+              ? "bg-[#1E74BC] hover:bg-gray-500 cursor-pointer"
               : "bg-gray-300 cursor-not-allowed opacity-70"
           }
         `}

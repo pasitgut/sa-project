@@ -1,5 +1,6 @@
 "use client";
 
+import * as THREE from "three";
 import {
   Bounds,
   Html,
@@ -10,25 +11,48 @@ import {
   useProgress,
 } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 
 type Props = {
   modelPath: string;
 };
 
 function Model({ modelPath }: Props) {
+  const groupRef = useRef<THREE.Group>(null);
+
   const isGLB = modelPath.endsWith(".glb");
   const gltf = isGLB ? useGLTF(modelPath) : null;
   const fbx = !isGLB ? useFBX(modelPath) : null;
 
   const scene = useMemo(() => {
-    if (gltf) return gltf.scene;
-    if (fbx) return fbx;
+    if (gltf) return gltf.scene.clone(true);
+    if (fbx) return fbx.clone(true);
   }, [gltf, fbx]);
 
+  useLayoutEffect(() => {
+    if (!groupRef.current || !scene) return;
+
+    scene.position.set(0, 0, 0);
+    scene.scale.set(1, 1, 1);
+    scene.rotation.set(0, 0, 0);
+
+    const box = new THREE.Box3().setFromObject(scene);
+    const center = box.getCenter(new THREE.Vector3());
+    const size = box.getSize(new THREE.Vector3());
+
+    scene.position.sub(center);
+
+    const desiredHeight = 3;
+    const scaleFactor = desiredHeight / size.y;
+    scene.scale.setScalar(scaleFactor);
+  }, [scene]);
   if (!scene) return null;
 
-  return <primitive object={scene} />;
+  return (
+    <group ref={groupRef}>
+      <primitive object={scene}></primitive>
+    </group>
+  );
 }
 
 export default function LungModel({ modelPath }: Props) {
@@ -62,17 +86,19 @@ export default function LungModel({ modelPath }: Props) {
       <directionalLight position={[5, 5, 5]} intensity={1} />
 
       <Suspense fallback={<Loader />}>
-        <Bounds fit clip observe margin={1.2}>
-          <group position={[0, 0, 0]}>
+        {/*<Bounds fit clip margin={1.2}>
+          <group position={[0, 0, 0]} rotation={[0, 0, 0]}>
             <FitOnModelChange modelPath={modelPath} />
             <Model modelPath={modelPath} />
           </group>
-        </Bounds>
+        </Bounds>*/}
+        <Model modelPath={modelPath} />
       </Suspense>
 
       <OrbitControls
+        // key={modelPath}
         makeDefault
-        target={[0, 0, 0]}
+        // target={[0, 0, 0]}
         enableZoom={false}
         enablePan={false}
         minPolarAngle={0}
@@ -87,7 +113,7 @@ function Loader() {
   return (
     <Html center>
       <div style={{ color: "black", fontSize: "14px" }}>
-        Loading: {progress.toFixed(0)}%
+        {/*Loading: {progress.toFixed(0)}%*/}
       </div>
     </Html>
   );
@@ -97,8 +123,10 @@ function FitOnModelChange({ modelPath }: { modelPath: string }) {
   const bounds = useBounds();
 
   useEffect(() => {
-    bounds.refresh().fit();
-  }, [modelPath, bounds]);
+    requestAnimationFrame(() => {
+      bounds.refresh().fit();
+    });
+  }, [modelPath]);
 
   return null;
 }
