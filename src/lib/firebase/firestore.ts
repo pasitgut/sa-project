@@ -1,7 +1,9 @@
 import { ExamResult, ScenarioResult, UserProfile } from "@/types";
 import {
+  collection,
   doc,
   getDoc,
+  getDocs,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -140,6 +142,30 @@ export async function saveSurveyResult(
   const userRef = doc(getFirebaseDb()!, "users", uid);
   await updateDoc(userRef, {
     serveyCompleted: true,
+    certificateUnlocked: true,
+    certificatedAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+}
+
+// ===== Admin: Fetch All Data =====
+
+export async function getAllUsers(): Promise<Record<string, unknown>[]> {
+  const snapshot = await getDocs(collection(getFirebaseDb()!, "users"));
+  return snapshot.docs.map((d) => ({ docId: d.id, ...d.data() }));
+}
+
+export async function getAllExamResults(): Promise<Record<string, unknown>[]> {
+  const snapshot = await getDocs(collection(getFirebaseDb()!, "examResults"));
+  return snapshot.docs.map((d) => ({ docId: d.id, ...d.data() }));
+}
+
+export async function getAllSimulationResults(): Promise<Record<string, unknown>[]> {
+  const snapshot = await getDocs(collection(getFirebaseDb()!, "simulationResults"));
+  return snapshot.docs.map((d) => ({ docId: d.id, ...d.data() }));
+}
+
+export async function getAllSurveyResults(): Promise<Record<string, unknown>[]> {
+  const snapshot = await getDocs(collection(getFirebaseDb()!, "serveyResults"));
+  return snapshot.docs.map((d) => ({ docId: d.id, ...d.data() }));
 }

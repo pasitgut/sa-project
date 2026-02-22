@@ -1,3 +1,5 @@
+import { Timestamp } from "firebase/firestore";
+
 export interface UserProfile {
   uid: string;
   email: string;
@@ -11,7 +13,7 @@ export interface UserProfile {
   postTestCompleted: boolean;
   postTestScore: number | null;
   certificateUnlocked: boolean | null;
-  certificatedAt: Date;
+  certificatedAt: Timestamp;
   serveyCompleted: boolean | null;
   createdAt: Date;
   updatedAt: Date;

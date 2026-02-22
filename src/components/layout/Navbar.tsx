@@ -24,13 +24,12 @@ const Navbar = () => {
     if (!user) return;
 
     const formattedDate = profile?.certificatedAt
-      ? profile.certificatedAt.toLocaleDateString("th-TH", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
+      ? profile?.certificatedAt.toDate().toLocaleDateString("th-TH", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
       : "";
-
     try {
       await generateCertificate({
         recipientName: user.displayName ?? "",

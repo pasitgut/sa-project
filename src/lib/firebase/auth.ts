@@ -6,7 +6,6 @@ import {
   User,
   onAuthStateChanged,
 } from "firebase/auth";
-import { removeSession } from "../actions/auth";
 import { auth } from "./firebase";
 
 const provider = new GoogleAuthProvider();
@@ -21,11 +20,11 @@ export const signInWithGoogle = async (): Promise<{
   user?: User;
 }> => {
   try {
-    const result = await signInWithPopup(auth, provider);
+    const result = await signInWithPopup(auth!, provider);
     const user = result.user;
 
     if (!user.email?.endsWith("@kkumail.com")) {
-      await firebaseSignOut(auth);
+      await firebaseSignOut(auth!);
       return {
         success: false,
         error: "กรุณาใช้อีเมล @kkumail.com เท่านั้น",
@@ -43,9 +42,9 @@ export const signInWithGoogle = async (): Promise<{
 };
 
 export const signOut = async (): Promise<void> => {
-  await firebaseSignOut(auth);
+  await firebaseSignOut(auth!);
 };
 
 export const onAuthChange = async (callback: (user: User | null) => void) => {
-  return onAuthStateChanged(auth, callback);
+  return onAuthStateChanged(auth!, callback);
 };

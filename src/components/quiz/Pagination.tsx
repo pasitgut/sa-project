@@ -27,8 +27,8 @@ const Pagination: React.FC<PaginationProps> = ({
         const isLocked = index > maxAccessibleIndex;
 
         const hasAnswer =
-          answers.find((a) => a.questionId === question.id)?.selectedAnswers
-            .length > 0;
+          (answers.find((a) => a.questionId === question.id)?.selectedAnswers
+            ?.length ?? 0) > 0;
 
         let btnClass =
           "w-10 h-10 rounded-lg text-lg font-bold transition-all duration-200 ";
@@ -63,10 +63,9 @@ const Pagination: React.FC<PaginationProps> = ({
         disabled={!isAllAnswered}
         className={`
           ml-4 px-8 h-10 rounded-lg font-bold text-white transition-all shadow-sm
-          ${
-            isAllAnswered
-              ? "bg-[#1E74BC] hover:bg-gray-500 cursor-pointer"
-              : "bg-gray-300 cursor-not-allowed opacity-70"
+          ${isAllAnswered
+            ? "bg-[#1E74BC] hover:bg-gray-500 cursor-pointer"
+            : "bg-gray-300 cursor-not-allowed opacity-70"
           }
         `}
       >
