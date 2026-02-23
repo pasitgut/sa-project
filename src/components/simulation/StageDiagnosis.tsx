@@ -21,6 +21,9 @@ interface Props {
 }
 
 export default function StageDiagnosis({ scenario, onNext }: Props) {
+  if (!scenario) {
+    return <div>กำลังโหลดข้อมูล... หรือไม่พบข้อมูล Scenario</div>;
+  }
   const [activeZone, setActiveZone] = useState<string | null>(null);
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
   const [submitted, setSubmitted] = useState(false);
@@ -101,19 +104,7 @@ export default function StageDiagnosis({ scenario, onNext }: Props) {
             <div className="space-y-4 text-gray-700">
               <p className="text-xl font-bold">ข้อมูลผู้ป่วย</p>
               <div className="space-y-1">
-                <p>
-                  <span className="font-semibold">Dx:</span>
-                </p>
-                <p>
-                  <span className="font-semibold">CC:</span>
-                </p>
-                <p>
-                  <span className="font-semibold">PH:</span>
-                </p>
-              </div>
-              <div>
-                <p className="font-semibold mb-1">สภาพแรกพบ:</p>
-                <p className="pl-4 border-l-4 border-[#2D8CBA]"></p>
+                <p>{scenario.description}</p>
               </div>
             </div>
           </div>

@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Volume2, User, Stethoscope } from "lucide-react";
+import { User, Stethoscope } from "lucide-react";
 import AudioPlayer from "../audio/AudioPlayer";
 import { audioMap, contentData, nursingSounds } from "@/data/learning";
-
+interface InfoPanelProps {
+  activeSound: string;
+  switchModel: () => void;
+}
 interface InfoPanelProps {
   activeSound: string;
   switchModel: () => void;
@@ -17,100 +20,195 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
     setActiveTab("general");
   }, [activeSound]);
 
-  const currentData = contentData[activeSound] || {
-    general: "Description not found",
-    nusring: "Nursing intervention not found.",
+  const currentData = contentData[activeSound];
+
+  const formatListText = (text?: string) => {
+    if (!text) return "";
+    return text.replace(/(\d+\.)/g, "\n$1").trim();
   };
 
-  const textToShow =
-    activeTab === "general" ? currentData.general : currentData.nursing;
-  return (
-    <div className="flex flex-col gap-6 w-full max-w-md">
-      {/* Header */}
-      <h2 className="text-3xl font-bold text-[#008CC9]">Learning materials</h2>
+  const renderGeneralContent = () => {
+    if (!currentData)
+      return (
+        <p className="text-gray-500 text-[10px] lg:text-base">
+          ไม่พบข้อมูลสำหรับเสียงนี้
+        </p>
+      );
 
-      {/* Legend & Icon */}
-      <div className="flex items-start justify-between">
+    return (
+      <div className="space-y-3 lg:space-y-4">
+        {/* ป้ายกำกับ Normal / Abnormal */}
+        <div className="hidden lg:flex items-center gap-2 mb-2">
+          <span
+            className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider ${
+              currentData.type === "normal"
+                ? "bg-green-100 text-green-700 border border-green-200"
+                : "bg-red-100 text-red-700 border border-red-200"
+            }`}
+          >
+            {currentData.type} Sound
+          </span>
+        </div>
+
+        {currentData.mechanism && (
+          <div>
+            <h4 className="font-bold text-[#008CC9] mb-0.5 lg:mb-1 text-[11px] lg:text-base">
+              Mechanism
+            </h4>
+            <p className="text-gray-600 whitespace-pre-line text-[10px] lg:text-sm">
+              {currentData.mechanism}
+            </p>
+          </div>
+        )}
+
+        {currentData.characteristics && (
+          <div>
+            <h4 className="font-bold text-[#008CC9] mb-0.5 lg:mb-1 text-[11px] lg:text-base">
+              Characteristics
+            </h4>
+            <p className="text-gray-600 whitespace-pre-line text-[10px] lg:text-sm">
+              {formatListText(currentData.characteristics)}
+            </p>
+          </div>
+        )}
+
+        {currentData.location && (
+          <div>
+            <h4 className="font-bold text-[#008CC9] mb-0.5 lg:mb-1 text-[11px] lg:text-base">
+              Location
+            </h4>
+            <p className="text-gray-600 whitespace-pre-line text-[10px] lg:text-sm">
+              {currentData.location}
+            </p>
+          </div>
+        )}
+
+        {currentData.diseaseOrCondition && (
+          <div>
+            <h4 className="font-bold text-[#008CC9] mb-0.5 lg:mb-1 text-[11px] lg:text-base">
+              Disease/Condition
+            </h4>
+            <p className="text-gray-600 whitespace-pre-line text-[10px] lg:text-sm">
+              {formatListText(currentData.diseaseOrCondition)}
+            </p>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderNursingContent = () => {
+    if (!currentData?.nursing)
+      return (
+        <p className="text-gray-500 text-[10px] lg:text-base">
+          ไม่พบข้อมูลการพยาบาล
+        </p>
+      );
+
+    return (
+      <div className="space-y-4">
+        <div>
+          <h4 className="font-bold text-[#008CC9] mb-1 lg:mb-2 text-[11px] lg:text-base">
+            Nursing Interventions
+          </h4>
+          <p className="text-gray-600 whitespace-pre-line leading-relaxed text-[10px] lg:text-sm">
+            {formatListText(currentData.nursing)}
+          </p>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-2 lg:gap-6 w-full max-w-md h-full">
+      {/* ================= DESKTOP HEADER ================= */}
+      <h2 className="hidden lg:block text-3xl font-bold text-[#008CC9]">
+        Learning materials
+      </h2>
+
+      {/* Legend & Icon - ONLY DESKTOP */}
+      <div className="hidden lg:flex items-start justify-between">
         <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm font-medium text-[#008CC9]">
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-blue-500 ring-2 ring-blue-200"></span>
+            <span className="w-3 h-3 rounded-full bg-blue-500 ring-2 ring-blue-200"></span>{" "}
             Trachea
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-red-500 ring-2 ring-red-200"></span>
+            <span className="w-3 h-3 rounded-full bg-red-500 ring-2 ring-red-200"></span>{" "}
             Upper lobe
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-orange-500 ring-2 ring-orange-200"></span>
+            <span className="w-3 h-3 rounded-full bg-orange-500 ring-2 ring-orange-200"></span>{" "}
             Middle lobe
           </div>
           <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-fuchsia-500 ring-2 ring-fuchsia-200"></span>
+            <span className="w-3 h-3 rounded-full bg-fuchsia-500 ring-2 ring-fuchsia-200"></span>{" "}
             Lower lobe
           </div>
         </div>
         <div className="text-[#004e64]">
-          <button onClick={switchModel}>
+          <button
+            onClick={switchModel}
+            className="hover:scale-105 transition-transform"
+          >
             <User className="h-12 w-12" />
           </button>
         </div>
       </div>
+      {/* ================================================== */}
 
-      {/* Buttons & Description Section */}
-      <div className="mt-2">
-        {/* Tab Buttons Area */}
-        <div className="flex gap-3 mb-4">
-          {/* General (Sound Name) Button */}
+      {/* Content Card (Responsive Mobile / Desktop) */}
+      <div className="mt-0 lg:mt-2 flex-1 flex flex-col min-h-0 h-full">
+        {/* Tab Buttons (ลดขนาดบน Mobile) */}
+        <div className="flex gap-2 mb-2 lg:mb-4">
           <button
             onClick={() => setActiveTab("general")}
             className={`
-                        px-6 py-2 rounded-full font-bold text-lg transition-all border-2
-                        ${
-                          activeTab === "general"
-                            ? "bg-[#008CC9] text-white border-[#008CC9]"
-                            : "bg-white text-[#008CC9] border-[#008CC9] hover:bg-blue-50"
-                        }
-                    `}
+                px-2 py-1.5 lg:px-6 lg:py-2 rounded-full font-bold text-[10px] lg:text-lg transition-all border lg:border-2 flex-1 lg:flex-none text-center
+                ${
+                  activeTab === "general"
+                    ? "bg-[#008CC9] text-white border-[#008CC9]"
+                    : "bg-white text-[#008CC9] border-[#008CC9] hover:bg-blue-50"
+                }
+            `}
           >
-            {activeSound}
+            <span className="lg:hidden">General</span>
+            <span className="hidden lg:inline">{activeSound}</span>
           </button>
 
-          {/* Nursing Button (Show only if listed in nursingSounds) */}
           {hasNursingContent && (
             <button
               onClick={() => setActiveTab("nursing")}
               className={`
-                            flex items-center gap-2 px-6 py-2 rounded-full font-bold text-lg transition-all border-2
-                            ${
-                              activeTab === "nursing"
-                                ? "bg-[#008CC9] text-white border-[#008CC9]"
-                                : "bg-white text-[#008CC9] border-[#008CC9] hover:bg-blue-50"
-                            }
-                        `}
+                    flex items-center justify-center gap-1 lg:gap-2 px-2 py-1.5 lg:px-6 lg:py-2 rounded-full font-bold text-[10px] lg:text-lg transition-all border lg:border-2 flex-1 lg:flex-none
+                    ${
+                      activeTab === "nursing"
+                        ? "bg-[#008CC9] text-white border-[#008CC9]"
+                        : "bg-white text-[#008CC9] border-[#008CC9] hover:bg-blue-50"
+                    }
+                `}
             >
-              <Stethoscope size={20} />
+              <Stethoscope className="w-3 h-3 lg:w-5 lg:h-5" />
               Nursing
             </button>
           )}
         </div>
 
-        {/* Content Card */}
-        <div className="border-2 border-[#008CC9] rounded-2xl p-6 bg-white relative min-h-62.5 flex flex-col justify-between shadow-sm">
-          <div className="text-gray-500 text-sm leading-relaxed space-y-4 animate-fadeIn">
-            <p className="whitespace-pre-line">{textToShow}</p>
-
-            <p className="opacity-80">
-              Lorem Ipsum is simply dummy text of the printing and typesetting
-              industry. Lorem Ipsum has been the industry's standard dummy text
-              ever since the 1500s.
-            </p>
+        {/* กล่องเนื้อหาและการเล่นเสียง */}
+        <div className="border border-[#008CC9] lg:border-2 rounded-[20px] lg:rounded-2xl p-3 lg:p-6 bg-white relative flex-1 flex flex-col justify-between shadow-sm min-h-[180px] lg:min-h-[300px]">
+          {/* Scrollable Content */}
+          <div className="leading-relaxed animate-fadeIn overflow-y-auto h-full pr-1.5 lg:pr-2 scrollbar-thin scrollbar-thumb-blue-200 scrollbar-track-transparent">
+            {activeTab === "general"
+              ? renderGeneralContent()
+              : renderNursingContent()}
           </div>
 
-          {/* Audio Player Section */}
-          <div className="mt-6 flex items-center gap-4 text-gray-700 font-bold border-t pt-4">
-            {/*<Volume2 className="text-[#2b4eff] w-8 h-8 cursor-pointer hover:scale-110 transition-transform" />*/}
-            {hasNursingContent && <AudioPlayer src={audioMap[activeSound]} />}
-            <span>{activeSound}</span>
+          {/* Audio Player */}
+          <div className="mt-2 lg:mt-6 flex flex-row items-center gap-2 lg:gap-4 text-gray-700 font-bold border-t border-gray-100 pt-2 lg:pt-4 flex-shrink-0">
+            <AudioPlayer src={audioMap[activeSound]} />
+            <span className="text-[10px] lg:text-base text-[#008CC9] lg:text-gray-700 truncate w-full">
+              {activeSound}
+            </span>
           </div>
         </div>
       </div>

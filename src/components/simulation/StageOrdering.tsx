@@ -283,11 +283,15 @@ export default function StageOrdering({ scenario, onNext }: Props) {
                 >
                   <div className="space-y-4">
                     {availableItems.map((item) => (
-                      <div key={item.id} className="h-[64px]">
+                      <div
+                        key={item.id}
+                        className="min-h-[72px] h-auto flex flex-col"
+                      >
                         <SortableItem
                           id={item.id}
                           item={item}
-                          className="h-full bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-xl px-5 py-3 font-semibold shadow-sm"
+                          // เพิ่ม w-full และ min-h-[72px] พร้อมปรับ leading-tight เพื่อให้บรรทัดไม่ห่างเกินไป
+                          className="w-full h-full min-h-[72px] bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-xl px-5 py-3 font-semibold shadow-sm leading-tight"
                         />
                       </div>
                     ))}
@@ -326,17 +330,23 @@ export default function StageOrdering({ scenario, onNext }: Props) {
                     }
 
                     return (
-                      <div key={`slot-${index}`} className="h-[64px]">
+                      // เปลี่ยนจาก h-[64px] เป็น min-h-[72px] h-auto
+                      <div
+                        key={`slot-${index}`}
+                        className="min-h-[72px] h-auto flex flex-col"
+                      >
                         <DroppableSlot id={`slot-${index}`}>
                           {item ? (
                             <SortableItem
                               id={item.id}
                               item={item}
-                              className={`h-full rounded-xl px-4 py-3 font-medium ${boxStyle}`}
+                              // เพิ่ม w-full min-h-[72px] และ leading-tight
+                              className={`w-full h-full min-h-18 rounded-xl px-4 py-3 font-medium leading-tight ${boxStyle}`}
                             />
                           ) : (
                             <div
-                              className={`h-full rounded-xl flex items-center justify-center text-sm ${boxStyle}`}
+                              // เพิ่ม w-full min-h-[72px]
+                              className={`w-full h-full min-h-18 rounded-xl flex items-center justify-center text-sm ${boxStyle}`}
                             >
                               วางลำดับที่ {index + 1}
                             </div>

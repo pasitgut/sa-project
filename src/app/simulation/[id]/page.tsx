@@ -58,7 +58,7 @@ export default function SimulationPage() {
             <StageOrdering scenario={scenario} onNext={() => setStage(3)} />
           )}
 
-          {stage === 3 && <StageSuccess />}
+          {stage === 3 && <StageSuccess scenario={scenario} />}
         </div>
       </div>
     </ProtectedRoute>

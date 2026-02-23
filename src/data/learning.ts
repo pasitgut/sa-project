@@ -1,75 +1,164 @@
 export const soundList = [
-  "Vestricular breath sound",
-  "Wheezes",
-  "Fine Crackle",
-  "Coarse Crackle",
-  "Ronchi Crackle",
-  "Stridor",
+  "Vesicular breath sound",
   "Bronchial",
-  "Vesicular",
+  "Fine Crackles",
+  "Coarse Crackles",
+  "Rhonchi",
+  "Stridor",
+  "Wheezes",
 ];
 
-export const contentData: Record<string, { general: string; nursing: string }> =
+export const contentData: Record<
+  string,
   {
-    "Vestricular breath sound": {
-      general:
-        "Vesicular sounds are soft, low-pitched sounds heard over most of the lung fields. Inspiration is longer than expiration.",
-      nursing: "",
-    },
-    Wheezes: {
-      general:
-        "High-pitched, musical sounds heard primarily during expiration. Caused by narrowing of the airways.",
-      nursing:
-        "Nursing: Administer bronchodilators as prescribed. Encourage coughing and deep breathing. Monitor O2 saturation.",
-    },
-    "Fine Crackle": {
-      general:
-        "Brief, discontinuous, popping lung sounds that are high-pitched. Similar to the sound of wood burning in a fireplace.",
-      nursing:
-        "Nursing: Assess for signs of fluid overload or heart failure. Position patient for optimal lung expansion.",
-    },
-    "Coarse Crackle": {
-      general:
-        "Discontinuous, low-pitched, rattling sounds often heard during early inspiration and throughout expiration.",
-      nursing:
-        "Nursing: Assist with secretion clearance (suctioning if needed). Encourage hydration to thin secretions.",
-    },
-    "Ronchi Crackle": {
-      general:
-        "Low-pitched, snoring or rattling sounds caused by secretions in the large airways.",
-      nursing:
-        "Nursing: Encourage coughing to clear airways. Perform chest physiotherapy if ordered.",
-    },
-    Stridor: {
-      general:
-        "High-pitched, crowing sound that occurs chiefly on inspiration. Indicates obstruction of the larynx or trachea.",
-      nursing:
-        "Nursing: Immediate assessment of airway patency. Keep patient calm. Prepare for emergency airway management if needed.",
-    },
-    Bronchial: {
-      general:
-        "Loud, high-pitched, hollow sounds normally heard over the manubrium. Expiration is longer than inspiration.",
-      nursing:
-        "Nursing: If heard in peripheral lung fields, assess for consolidation (pneumonia). Monitor temperature and WBC count.",
-    },
-  };
+    type: "normal" | "abnormal";
+    mechanism?: string;
+    characteristics: string;
+    location: string;
+    diseaseOrCondition?: string;
+    nursing?: string;
+  }
+> = {
+  "Vesicular breath sound": {
+    type: "normal",
+    mechanism:
+      "เกิดจากการที่อากาศเคลื่อนผ่านทางเดินหายใจส่วนปลาย หลอดลมฝอย และถุงลม ทำให้เกิดการสั่นสะเทือนของเนื้อเยื่อปอด",
+    characteristics:
+      "เป็นเสียงนุ่ม ระดับเสียงต่ำ โดยเสียงหายใจเข้าจะยาวได้ยินชัดเจน เสียงหายใจออกจะสั้นและเบา ไม่มีช่วงเงียบระหว่างหายใจเข้าและออก",
+    location: "บริเวณปอดส่วนรอบนอก (peripheral lung fields)",
+  },
+  Bronchial: {
+    type: "abnormal",
+    mechanism: "เกิดจากการไหลของอากาศผ่านหลอดลมใหญ่",
+    characteristics:
+      "เป็นเสียงที่ดัง ฟังได้ยินชัดเจน เสียงหายใจเข้าจะสั้นและหายใจออกยาว มีช่วงเงียบระหว่างหานใจเข้าและออก ได้ยินชัดบริเวณ trachea และ main bronchi หากได้ยินเสียงนี้ใน บริเวณ peripheral lung fields ถือว่าเป็นเสียงผิดปกติ (Sherrell Z., 2021)",
+    location:
+      "ตำแหน่งที่ถือว่าปกติได้ยินเสียง Bronchial ชัดเจนที่ เหนือหลอดลม (Trachea) บริเวณกลางคอ เหนือ Suprasternal notch ด้านหน้าของทรวงอกส่วนบน (Upper sternum) เหนือ manubrium sterni แนวกลางอก ตำแหน่งเหล่านี้เป็นบริเวณที่มีหลอดลมใหญ่จึงได้ยินเสียงชัดเจน (Sherrell Z., 2021)\nตำแหน่งที่ถือว่าผิดปกติหากได้ยินเสียง Bronchial คือ ปอดส่วนบนด้านข้าง ปอดส่วนล่าง Lung periphery ทั้งด้านหน้า ด้านหลัง และด้านข้าง (Sherrell Z., 2021)",
+    diseaseOrCondition:
+      "Bronchial sounds สามารถพบได้ในภาวะปกติ และยังสามารถพบได้ในภาวะที่ผิดปกติเช่นกัน โดยสามารถพบได้ ดังนี้" +
+      "- จะได้ยิน Bronchial sound บริเวณ Peripheral lung ตำแหน่งที่มีการแข็งตัวของเนื้อปอด (Lung consolidation)" +
+      "- ปอดอักเสบ (Pneumonia) มักได้ยินที่ตำแหน่ง Lower lung fields เมื่อมีการแข็งตัวของเนื้อปอด (Lung consolidation)" +
+      "- วัณโรค (Tuberculosis) มักได้ยินที่ตำแหน่ง Upper lobe เมื่อมีการแข็งตัวของเนื้อปอด (Lung consolidation)",
+    nursing:
+      "1. ประเมินสัญญาณชีพทุก 4 ชั่วโมง" +
+      "2. ประเมินอัตราและลักษณะการหายใจ ได้แก่ อัตราการหายใจ ความลึก การใช้กล้ามเนื้อช่วยหายใจ ฟังเสียงปอดซ้ำ ระบุ ตำแหน่งที่ได้ยินเสียง bronchial เปรียบเทียบซ้าย–ขวา หน้า–หลัง" +
+      "3. จัดท่า Semi-Fowler’s / High-Fowler’s position (หากไม่ขัดต่อภาวะสุขภาพและแนวทางการรักษาของแพทย์)" +
+      "4. สอน deep breathing exercise และฝึก effective coughing" +
+      "5. ดูแลให้ทางเดินหายใจโล่ง ดูดเสมหะเมื่อจำเป็น (หากไม่ขัดต่อภาวะสุขภาพและแนวทางการรักษาของแพทย์)" +
+      "6. ส่งเสริมการดื่มน้ำ" +
+      "7. ดูแลให้ออกซิเจนตามแผนการรักษาของแพทย์" +
+      "8. ดูแลให้ยาตามแผนการรักษาของแพทย์ เช่น\n- ยาละลายเสมหะ (Mucolytics / Expectorants)\n- ยาขยายหลอดลม (Bronchodilators)\n- ยาปฏิชีวนะ (Antibiotics) ใช้ในกรณีสงสัยหรือยืนยันการติดเชื้อแบคทีเรีย",
+  },
+  "Fine Crackles": {
+    type: "abnormal",
+    mechanism:
+      "เกิดจากอากาศเคลื่อนผ่านถุงลมปอด หรือทางเดินหายใจที่มีของเหลวคั่งอยู่ หรือเกิดจากถุงลมปอดที่มีของเหลวคั่งอยู่ ทำให้ถุงลมยุบตัว แล้วถูกเปิดออกใหม่ขณะหายใจเข้า (Kallet, 2021) ",
+    characteristics:
+      "- เสียงกรอบแกรบแบบละเอียด\n -คล้ายเสียงขยี้เส้นผมใกล้หู\n -อาจพบในระยะต้น หรือระยะปลายของช่วงหายใจเข้า",
+    location:
+      "ตำแหน่งที่พบเสียงมักอยู่บริเวณปอดส่วนล่าง (lower lung fields) อย่างไรก็ตาม ตำแหน่งที่ได้ยินเสียงสามารถเปลี่ยนแปลงไปตามบริเวณที่มีพยาธิสภาพของปอด",
+    diseaseOrCondition:
+      "- พังผืดในปอด (interstitial lung fibrosis) \n- ปอดบวม (pneumonia) \n- ภาวะหัวใจล้มเหลว (congestive heart failure) สามารถฟังได้เสียง (pulmonary edema) และมักตรวจพบเสียง fine crackles จากการมีของเหลวคั่งในถุงลมปอด",
+    nursing:
+      "1. ประเมินเสียงปอดโดยการฟังเสียงปอด อัตราการหายใจ ความลึก รวมทั้งสังเกตอาการแสดงของภาวะหายใจลำบากที่อาจสัมพันธ์กับพยาธิสภาพของโรค" +
+      "2. ติดตามระดับความอิ่มตัวของออกซิเจนในเลือด (oxygen saturation) และสัญญาณชีพ เพื่อประเมินภาวะการแลกเปลี่ยนก๊าซที่บกพร่อง" +
+      "3. ประเมินลักษณะและปริมาณเสมหะ สี กลิ่น และความข้นเหนียวของเสมหะ เพื่อบ่งชี้การติดเชื้อทางเดินหายใจหรือการคั่งของสารคัดหลั่งในถุงลมปอด โดยเฉพาะในผู้ป่วยปอดบวมและภาวะหัวใจล้มเหลว" +
+      "4. จัดท่าผู้ป่วยให้อยู่ในท่าที่ช่วยเพิ่มการขยายตัวของปอด เช่น ท่านั่งศีรษะสูง (Semi-Fowler’s position) เพื่อส่งเสริมการแลกเปลี่ยนก๊าซ" +
+      "5. ส่งเสริมและแนะนำการฝึกหายใจเข้าออกลึก ๆ เพื่อเพิ่มการขยายตัวของปอด และช่วยส่งเสริมประสิทธิภาพในการแลกเปลี่ยนก๊าซ" +
+      "6. ประเมินผลทางห้องปฏิบัติการและการตรวจทางรังสีที่เกี่ยวข้อง เช่น ภาพถ่ายรังสีทรวงอก (Chest X-ray) เพื่อใช้ประกอบการติดตามความรุนแรงของโรคและการตอบสนองต่อการรักษา" +
+      "7. หากพบความผิดปกติหรือการเปลี่ยนแปลงของอาการที่บ่งชี้ถึงการดำเนินโรคที่รุนแรงขึ้น ให้รายงานแพทย์ทันทีเพื่อให้ได้รับการวินิจฉัยและรักษาอย่างทันท่วงที",
+  },
+  "Coarse Crackles": {
+    type: "abnormal",
+    mechanism:
+      "เสียงที่เกิดจากการมีเสมหะหรือน้ำในหลอดลมใหญ่จำนวนมาก เป็นเสียงที่ได้ยินเฉพาะในช่วงต้นของการหายใจเข้า และมักมีความสัมพันธ์กับ secretion พบได้บ่อยในผู้สูงอายุ เนื่องจากความยืดหยุ่นของหลอดลมลดลง (Landry, J., 2025)",
+    characteristics:
+      "- มีลักษณะเป็นเสียงกรอบแกรบหรือเสียงเปรี๊ยะแบบหยาบ (RegisteredNurseRN, 2021)\n - กรณีที่มีของเหลวหรือเสมหะจำนวนมาก เสียงอาจดังคล้ายเสียงจมน้ำ (bubbling rales หรือ bubbling crepitations)\n- มักได้ยินชัดในช่วงต้นของการหายใจเข้า และสัมพันธ์กับการมีสารคัดหลั่งในทางเดินหายใจ",
+    location: "บริเวณ hilar, bases of lungs หรือ larger airways",
+
+    diseaseOrCondition:
+      "- Asthma กรณีที่มี secretion ร่วมด้วย\n- chronic bronchitis \n- airway secretion",
+    nursing:
+      "1. สังเกตอาการ และอาการแสดงของภาวะพร่องออกซิเจน และประเมินระดับO2 Sat (อรวิชชา ศรีขาวรส และกัญญดา ประจุศิลป, 2565)" +
+      "2. จัดท่าให้อยู่ในท่านอนหงายศีรษะสูง 30-45 องศา (Semi-fowler’position)" +
+      "3. ดูแลให้ผู้ป่วยได้รับออกซิเจนตามแผนการรักษา" +
+      "4. ดูแลให้ได้รับยาตามแผนการรักษาของแพทย์ เช่น ยาขยายหลอดลม (bronchodilators)  ยาลดการอักเสบ(corticosteroids) หรือยาละลายเสมหะ (จิตสิริ รุ่นใหม่, เสริมศรี สันตติ และเรณู พุกบุญมี, 2552)" +
+      "5. กระตุ้นให้ผู้ป่วยไอเพื่อขับเสมหะ หากผู้ป่วยมีเสมหะมาก อาจต้องดูดเสมหะ (suction) ตามความเหมาะสม" +
+      "6.ส่งเสริมการดื่มน้ำให้เพียงพอ กรณีไม่มีข้อห้าม",
+  },
+  Rhonchi: {
+    type: "abnormal",
+    mechanism:
+      "เสียง Rhonchi เกิดจากการมีเสมหะหรือสารคัดหลั่งคั่งค้างในหลอดลมใหญ่ การตีบแคบของทางเดินหายใจส่วนต้น ทำให้ลมที่ผ่านเกิดการสั่นสะเทือนของผนังหลอดลม ส่งผลให้เกิดเสียงต่ำ และต่อเนื่องขณะหายใจ ภาวะดังกล่าวอาจรบกวนการแลกเปลี่ยนก๊าซ และเพิ่มความเสี่ยงต่อภาวะพร่องออกซิเจน (Hayes, K., 2025)",
+    characteristics:
+      "- เสียงต่ำ (low-pitched) คล้ายเสียงกรน เสียงครืดคราด หรือเสียงลมผ่านท่อที่มีเสมหะ (Bohadana et al., 2014)\n- มักได้ยินชัดในช่วง หายใจออก (expiration) และอาจได้ยินในช่วงหายใจเข้า (Bohadana et al., 2014)\n - เสียงสามารถเปลี่ยนแปลงหรือหายไปหลังการไอหรือดูดเสมหะ (Bohadana et al., 2014)",
+    location:
+      "ตำแหน่งที่พบได้บ่อย เช่น trachea และหลอดลมใหญ่ ในบางรายอาจได้ยินทั่วปอด หากมีเสมหะกระจายหลายตำแหน่ง",
+    diseaseOrCondition:
+      "- Pneumonia\n - Bronchiectasis\n - Chronic Bronchitis\n - Chronic obstructive pulmonary disease (COPD)\n - Cystic Fibrosis\n - ผู้ป่วยติดเตียงหรือมีการขับเสมหะไม่มีประสิทธิภาพ",
+    nursing:
+      "1. ประเมินอัตราการหายใจ สีผิว ค่า SpO₂ และอาการของภาวะพร่องออกซิเจนอย่างใกล้ชิด" +
+      "2. จัดท่าผู้ป่วยให้อยู่ในท่าศีรษะสูง 30–45 องศา (Semi-Fowler’s position)" +
+      "3. ดูดเสมหะ (suction) ตามข้อบ่งชี้" +
+      "4. ให้ออกซิเจนตามแผนการรักษาของแพทย์" +
+      "5. ดูแลให้ได้รับยาตามแผนการรักษา เช่น\n- ยาขยายหลอดลม (bronchodilators)\n- ยาละลายเสมหะ (mucolytics)\n- ยาลดการอักเสบ (corticosteroids)\n- ยาปฏิชีวนะ (กรณีมีการติดเชื้อ)" +
+      "6. ส่งเสริมการไออย่างมีประสิทธิภาพ และการหายใจอย่างลึก" +
+      "7. ประเมินเสียงปอดซ้ำหลังให้การพยาบาลเพื่อประเมินผลลัพธ์",
+  },
+
+  Stridor: {
+    type: "abnormal",
+    mechanism:
+      "เกิดจากการอุดกั้นบางส่วนของทางเดินหายใจส่วนบน ตั้งแต่คอ กล่องเสียง จนถึงหลอดลม โดยอากาศไหลผ่านช่องทางที่แคบ ทำให้เกิดเสียงหายใจผิดปกติ ซึ่งพบได้บ่อยในเด็กมากกว่าผู้ใหญ่ เนื่องจากทางเดินหายใจของเด็กมีขนาดแคบกว่าผู้ใหญ่ (Cleveland Clinic, 2022)",
+    characteristics:
+      "- เสียงสูง แหลม แบบหวีด เหมือนเสียงเอี๊ยดเมื่อหายใจเข้าหรือออก\n - ได้ยินชัดโดยไม่ต้องใช้หูฟังหรืออุปกรณ์พิเศษในการตรวจ\n - อาจได้ยินขณะหายใจเข้า หรือทั้งขณะหายใจเข้าและออก ขึ้นอยู่กับตำแหน่งของการอุดกั้น (Cooper University Health Care, n.d.)",
+    location: "ตำแหน่งที่ฟังพบได้บ่อย ได้แก่ บริเวณเหนือหรือตรง Trachea",
+    diseaseOrCondition:
+      "- การติดเชื้อทางเดินหายใจส่วนบน เช่น โรคครูปจากไวรัส (Croup)\n - ภาวะผิดปกติของโครงสร้างทางเดินหายใจแต่กำเนิด เช่น โรคกล่องเสียงอ่อน (Laryngomalacia)\n - การอุดตันทางเดินหายใจจากสิ่งแปลกปลอม เช่น การสำลักสิ่งแปลกปลอม\n - อาการบวมบริเวณต่อมทอนซิลอักเสบ หรือภาวะกล่องเสียงอักเสบ (Pediatric Pulmonologists, n.d.)",
+    nursing:
+      "1. ประเมินสัญญาณชีพ ได้แก่ อัตราการหายใจ ความดันโลหิต ระดับออกซิเจนในเลือด หากผิดปกติให้รายงานแพทย์ทันที" +
+      "2. ประเมินลักษณะการหายใจ เช่น เหนื่อย หอบ และการใช้กล้ามเนื้อช่วยหายใจ พร้อมสังเกตเสียง stridor การได้ยินขณะหายใจเข้าหรือออก ความรุนแรง และการเปลี่ยนแปลงของเสียง" +
+      "3. ประเมินอาการและอาการแสดงของภาวะขาดออกซิเจน เช่น ผิวหนังซีด เขียว ริมฝีปากคล้ำ ซึม กระสับกระส่าย" +
+      "4. จัดท่าให้ผู้ป่วยอยู่ในท่าที่หายใจสะดวก เช่น นั่งตัวตรง หรือท่าที่ทำให้ทางเดินหายใจเปิด ท่า High Fowler’s position" +
+      "5. ดูแลให้ทางเดินหายใจโล่ง หากมีเสมหะให้ดูดเสมหะตามข้อบ่งชี้อย่างนุ่มนวลและระมัดระวัง" +
+      "6. ให้ออกซิเจนตามแผนการรักษาของแพทย์" +
+      "7. ให้ยาลดการอักเสบและบวมของทางเดินหายใจตามแผนการรักษาของแพทย์",
+  },
+  Wheezes: {
+    type: "abnormal",
+    mechanism:
+      "Wheeze คือ เสียงหายใจผิดปกติที่บ่งชี้ถึงภาวะตีบแคบของทางเดินหายใจส่วนปลาย (peripheral airway obstruction) เมื่ออากาศถูกพ่นผ่านทางแคบ จึงเกิดเป็นเสียงหวีด (สุชาดา ศรีทิพยวรรณ, 2567)",
+    characteristics:
+      "- ลักษณะเสียงเป็นแบบต่อเนื่อง (continuous) แหลมสูง (high-pitched) ลักษณะคล้ายเสียงดนตรี (musical sound) (สุชาดา ศรีทิพยวรรณ, 2567)\n - มักได้ยินในช่วงหายใจออก (Expiratory Phase) และสังเกตได้ว่าระยะเวลาหายใจออกที่ยาวกว่าปกติ (Prolonged Expiration) (สุชาดา ศรีทิพยวรรณ, 2567)\n -หากทางเดินหายใจตีบแคบมาก จะได้ยินเสียง wheeze ในช่วงหายใจเข้าด้วย (สุชาดา ศรีทิพยวรรณ, 2567)\n -ข้อควรระวัง การจำแนกเสียง wheeze ที่เกิดจากการตีบแคบของทางเดินหายใจส่วนปลาย อาจแยกได้ยากจากเสียง stridor ซึ่งเกิดจากการตีบแคบของทางเดินหายใจส่วนต้น (สุชาดา ศรีทิพยวรรณ, 2567)",
+    location:
+      "ตำแหน่งที่ฟังพบได้บ่อย ได้แก่ บริเวณปอดส่วนกลาง และส่วนล่าง (Poh, 2016)",
+    diseaseOrCondition:
+      "- Asthma (โรคหืด) (Poh, 2016)\n - Chronic Obstructive Pulmonary Disease (COPD) (Poh, 2016)\n - Asthma ร่วมกับ COPD (Poh, 2016)\n - Bronchitis / Acute lower respiratory tract infection (Poh, 2016)\n - Bronchiolitis (ในเด็กเล็ก) (Poh, 2016)\n - Bronchiectasis (Poh, 2016)\n - เสียง Wheezes อาจเกิดจากสาเหตุอื่น ๆ เช่น การหายใจลำบาก การใช้แรงหายใจมาก การหายใจที่ไม่สัมพันธ์กับเครื่องช่วยหายใจ หรือการแพ้",
+    nursing:
+      "1. ประเมินสัญญาณชีพทุก 4 ชั่วโมง ประเมินภาวะการหายใจ อัตราการหายใจ ระดับออกซิเจนในเลือด (วันวิสา อุทุมโภค, 2567)" +
+      "2. ดูแลจัดท่านอนศีรษะสูง 30-45 องศา (วันวิสา อุทุมโภค, 2567)" +
+      "3. ดูแลให้ได้รับยาพ่นขยายหลอดลม และยาทางหลอดเลือดดำ ได้แก่ ยาขยายหลอดลม ยาละลายเสมหะ ยาลดการอักเสบ ยาปฏิชีวนะ (กรณีมีการติดเชื้อ) ตามแผนการรักษาของแพทย์ (วันวิสา อุทุมโภค, 2567)" +
+      "4. ดูแลให้ได้รับออกซิเจนตามแผนการรักษาของแพทย์ (วันวิสา อุทุมโภค, 2567)" +
+      "5. ดูแลสอนการไออย่างมีประสิทธิภาพโดยการหายใจเข้า-ออกติดต่อกัน 2-3 ครั้งแล้วกลั้นหายใจจึงค่อยไอเพื่อช่วยให้เสมหะขับเคลื่อนออกมาได้ดีขึ้น (วันวิสา อุทุมโภค, 2567)" +
+      "",
+  },
+};
 
 export const nursingSounds = [
-  "Wheezes",
-  "Fine Crackle",
-  "Coarse Crackle",
-  "Ronchi Crackle",
-  "Stridor",
   "Bronchial",
-  "Vesicular",
+  "Fine Crackles",
+  "Coarse Crackles",
+  "Rhonchi",
+  "Stridor",
+  "Wheezes",
 ];
 
 export const audioMap: Record<string, string> = {
+  "Vesicular breath sound": "/audios/vesicular.mp3",
   Wheezes: "/audios/wheezes.mp3",
-  "Fine Crackle": "/audios/finecrackle.mp3",
-  "Coarse Crackle": "/audios/coarsecrackle.mp3",
-  "Ronchi Crackle": "/audios/ronchicrackle.mp3",
+  "Fine Crackles": "/audios/finecrackle.mp3",
+  "Coarse Crackles": "/audios/coarsecrackle.mp3",
+  Rhonchi: "/audios/ronchicrackle.mp3",
   Stridor: "/audios/stridor.mp3",
   Bronchial: "/audios/bronchial.mp3",
-  Vesicular: "/audios/vesicular.mp3",
 };

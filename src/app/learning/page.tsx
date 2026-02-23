@@ -8,6 +8,7 @@ import SoundMenu from "@/components/learning/SoundMenu";
 import { soundList } from "@/data/learning";
 import { useAuth } from "@/hooks/useAuth";
 import { useLearning } from "@/hooks/useLearning";
+import { User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -32,20 +33,29 @@ export default function LearningMediaPage() {
   return (
     <ProtectedRoute>
       <div
-        className="h-[100dvh] lg:min-h-screen w-full bg-cover bg-center bg-no-repeat lg:bg-fixed relative overflow-hidden font-sans flex flex-col"
+        className="h-[100dvh] lg:min-h-screen w-full bg-cover bg-center bg-no-repeat lg:bg-fixed relative overflow-hidden font-sans flex flex-col bg-[#F4F9FC]"
         style={{ backgroundImage: "url('/assets/background.png')" }}
       >
         <div className="absolute inset-0 z-0 opacity-30 pointer-events-none bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] from-blue-100 to-transparent"></div>
 
         {/* Navbar */}
-        <div className="relative z-20 flex-shrink-0">
+        <div className="relative z-20 flex-shrink-0 hidden lg:block">
           <Navbar />
         </div>
 
-        {/* Main Container - เพิ่ม overflow-hidden เพื่อล็อกไม่ให้จอทะลัก */}
-        <div className="relative z-10 w-full flex-1 overflow-hidden flex flex-col lg:grid lg:grid-cols-12 lg:gap-8 lg:container lg:mx-auto lg:max-w-7xl lg:px-8 lg:items-start lg:mt-8 lg:overflow-visible">
+        {/* Main Content Container 
+            -> เพิ่ม px-4 สำหรับมือถือ, md:px-12 สำหรับ iPad เพื่อเว้นขอบซ้ายขวา, lg:px-8 สำหรับ Desktop
+        */}
+        <div className="relative z-10 w-full flex-1 flex flex-col overflow-hidden max-w-7xl mx-auto px-4 md:px-12 lg:px-8 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start lg:mt-8">
+          {/* === [Mobile/iPad Only] Header === */}
+          <div className="lg:hidden flex justify-center items-center pt-4 pb-1 z-20 flex-shrink-0">
+            <h1 className="text-xl md:text-2xl font-bold text-[#2D8CBA] flex items-center gap-2">
+              Learning materials
+            </h1>
+          </div>
+
           {/* === ศูนย์กลาง: โมเดล 3D === */}
-          <div className="order-1 lg:order-2 lg:col-span-5 w-full h-[40vh] lg:h-[calc(100vh-160px)] flex items-center justify-center flex-shrink-0 relative z-10">
+          <div className="order-1 lg:order-2 lg:col-span-5 w-full h-[45vh] lg:h-[calc(100vh-160px)] flex items-center justify-center flex-shrink-0 relative z-10">
             <LungModel
               modelPath={
                 currentModel === "inside"
@@ -55,38 +65,57 @@ export default function LearningMediaPage() {
             />
           </div>
 
-          {/* === แถบด้านล่าง (Mobile Bottom Sheet) === */}
-          {/* หัวใจสำคัญคือ min-h-0 ที่บอกให้ flex ยอมให้เกิด scroll */}
-          <div className="order-2 lg:contents flex-1 min-h-0 w-full relative z-20 flex flex-col bg-white/85 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none rounded-t-3xl lg:rounded-none shadow-[0_-15px_40px_rgba(0,0,0,0.15)] lg:shadow-none">
-            {/* พื้นที่สำหรับ Scroll */}
-            <div className="flex-1 overflow-y-auto w-full px-5 pt-3 pb-8 lg:p-0 lg:contents lg:overflow-visible">
-              {/* ขีดลาก (Drag Handle) ให้เป็น sticky จะได้อยู่ข้างบนตลอดเวลาเลื่อน */}
-              <div className="flex lg:hidden justify-center w-full mb-5 flex-shrink-0 sticky top-0 z-30 pt-2 pb-1 bg-white/0">
-                <div className="w-12 h-1.5 bg-gray-400/60 rounded-full"></div>
+          {/* === [Mobile/iPad Only] Legend & Switch === */}
+          <div className="lg:hidden order-2 flex-shrink-0 pb-3 pt-0 w-full flex items-center justify-center gap-3 md:gap-6 z-20">
+            <div className="grid grid-cols-2 gap-x-5 gap-y-1.5 text-[10px] sm:text-xs md:text-sm font-bold w-auto">
+              <div className="flex items-center gap-1.5 text-[#2D8CBA]">
+                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#2D8CBA]"></span>{" "}
+                Trachea
               </div>
+              <div className="flex items-center gap-1.5 text-[#D32F2F]">
+                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#D32F2F]"></span>{" "}
+                Upper lobe
+              </div>
+              <div className="flex items-center gap-1.5 text-[#F57C00]">
+                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#F57C00]"></span>{" "}
+                Middle lobe
+              </div>
+              <div className="flex items-center gap-1.5 text-[#C2185B]">
+                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#C2185B]"></span>{" "}
+                Lower lobe
+              </div>
+            </div>
+            <button
+              onClick={handleSwitchModel}
+              className="text-[#004e64] pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform"
+            >
+              <User className="h-7 w-7 md:h-9 md:w-9" />
+            </button>
+          </div>
 
-              {/* ซ้าย: Sound Menu */}
-              <div className="lg:order-1 lg:col-span-3 w-full flex flex-col lg:justify-center lg:h-full mb-8 lg:mb-0 flex-shrink-0">
-                <h3 className="lg:hidden text-sm font-bold text-[#2D8CBA] mb-3 uppercase tracking-wider pl-1">
-                  เลือกเสียงฟัง
-                </h3>
-                <SoundMenu
-                  items={soundList}
-                  activeItem={activeSound}
-                  onSelect={setActiveSound}
-                />
-              </div>
+          {/* === แถบด้านล่าง === */}
+          {/* เอา px-4 ออกจากตรงนี้ เพราะย้ายไปใส่ที่ Container หลัก (ป้องกันขอบเบิ้ล) และเพิ่ม md:gap-4 ให้ iPad */}
+          <div className="order-3 lg:contents flex-1 min-h-0 w-full relative z-20 flex flex-row pb-6 md:pb-8 gap-2 md:gap-6 lg:p-0 items-stretch bg-transparent">
+            {/* ซ้าย: Sound Menu 
+                          - ปรับ md:w-auto เพื่อให้กว้างตามตัว Component SoundMenu ด้านบน
+                          - ใช้ lg:col-span-3 เหมือนเดิมสำหรับ Desktop Grid
+                      */}
+            <div className="w-[45%] md:w-auto lg:w-full lg:order-1 lg:col-span-3 flex flex-col h-full lg:h-[calc(100vh-160px)] overflow-y-auto lg:overflow-visible scrollbar-none pb-2 pr-2 lg:pr-0 lg:justify-center flex-shrink-0">
+              <SoundMenu
+                items={soundList}
+                activeItem={activeSound}
+                onSelect={setActiveSound}
+              />
+            </div>
 
-              {/* ขวา: Info Panel */}
-              <div className="lg:order-3 lg:col-span-4 w-full flex flex-col lg:justify-center lg:h-full lg:pb-10 flex-shrink-0">
-                <h3 className="lg:hidden text-sm font-bold text-[#2D8CBA] mb-3 uppercase tracking-wider border-t border-gray-200 pt-6 pl-1">
-                  ข้อมูลประกอบ
-                </h3>
-                <InfoPanel
-                  activeSound={activeSound}
-                  switchModel={handleSwitchModel}
-                />
-              </div>
+            {/* ขวา: Info Panel 
+                          - ใน iPad (md) ใช้ flex-1 เพื่อให้ขยายพื้นที่กินส่วนที่เหลือจากเมนู
+                      */}
+            <div className="flex-1 lg:w-full lg:order-3 lg:col-span-4 flex flex-col h-full lg:h-[calc(100vh-160px)] overflow-hidden lg:justify-center lg:pb-10 flex-shrink-0">
+              <InfoPanel
+                activeSound={activeSound}
+                switchModel={handleSwitchModel}
+              />
             </div>
           </div>
         </div>
