@@ -26,7 +26,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 interface Props {
   scenario: SimulationScenario;
@@ -46,20 +46,33 @@ export default function StageOrdering({ scenario, onNext }: Props) {
   const setActivity2Order = useScenario((state) => state.setActivity2Order);
   const buildResult = useScenario((state) => state.buildResult);
 
+  // ====== SCREEN DETECTION (เพื่อเลี่ยง Hydration Error ใน Next.js) ======
+  const [mounted, setMounted] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768); // น้อยกว่า 768px (iPad portrait) ถือว่าเป็น Mobile
+    };
+    handleResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
   // ====== LOCAL STATE ======
   const [availableItems, setAvailableItems] =
     useState<OrderingItem[]>(orderingItems);
   const [selectedSlots, setSelectedSlots] = useState<(OrderingItem | null)[]>(
     Array(orderingItems.length).fill(null),
   );
+  const [mobileItems, setMobileItems] = useState<OrderingItem[]>(orderingItems); // State สำหรับ Mobile
   const [activeItem, setActiveItem] = useState<OrderingItem | null>(null);
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "correct" | "incorrect"
   >("idle");
 
-  // ใช้เช็คว่าเคยกดส่งคำตอบไปหรือยัง เพื่อเก็บ First Order
   const [hasSubmitted, setHasSubmitted] = useState(false);
-  // ใช้สำหรับแสดง Loading ตอนบันทึกข้อมูล
   const [isSaving, setIsSaving] = useState(false);
 
   const { profile } = useAuth();
@@ -71,20 +84,38 @@ export default function StageOrdering({ scenario, onNext }: Props) {
     }),
   );
 
+  // ====== DRAG HANDLERS (SHARED) ======
   const handleDragStart = (event: DragStartEvent) => {
     if (submitStatus !== "idle") return;
     const { active } = event;
     const item =
       availableItems.find((i) => i.id === active.id) ||
-      selectedSlots.find((i) => i?.id === active.id);
+      selectedSlots.find((i) => i?.id === active.id) ||
+      mobileItems.find((i) => i.id === active.id);
     if (item) setActiveItem(item);
   };
 
-  const handleDragOver = (event: DragOverEvent) => {
+  // ====== DRAG HANDLERS (MOBILE) ======
+  const handleMobileDragEnd = (event: DragEndEvent) => {
+    setActiveItem(null);
+    if (submitStatus !== "idle") return;
+
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    setMobileItems((items) => {
+      const oldIndex = items.findIndex((i) => i.id === active.id);
+      const newIndex = items.findIndex((i) => i.id === over.id);
+      return arrayMove(items, oldIndex, newIndex);
+    });
+  };
+
+  // ====== DRAG HANDLERS (DESKTOP) ======
+  const handleDesktopDragOver = (event: DragOverEvent) => {
     if (submitStatus !== "idle") return;
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
+  const handleDesktopDragEnd = (event: DragEndEvent) => {
     setActiveItem(null);
     if (submitStatus !== "idle") return;
 
@@ -94,14 +125,12 @@ export default function StageOrdering({ scenario, onNext }: Props) {
     const activeId = active.id as string;
     const overId = over.id as string;
 
-    // 1. หาว่าลากมาจากไหน (Source)
     let source: "available" | number = "available";
     const slotIndex = selectedSlots.findIndex((item) => item?.id === activeId);
     if (slotIndex !== -1) {
       source = slotIndex;
     }
 
-    // 2. หาว่าไปปล่อยที่ไหน (Destination)
     let destination: "available" | number | null = null;
     if (
       overId === "available-droppable" ||
@@ -126,7 +155,6 @@ export default function StageOrdering({ scenario, onNext }: Props) {
         ? availableItems.find((i) => i.id === activeId)!
         : selectedSlots[source]!;
 
-    // ====== กรณีที่ 1: ลากจากซ้าย ไปลงช่องขวา ======
     if (source === "available" && typeof destination === "number") {
       const itemInSlot = selectedSlots[destination];
       setAvailableItems((prev) => {
@@ -139,18 +167,14 @@ export default function StageOrdering({ scenario, onNext }: Props) {
         newSlots[destination] = activeItem;
         return newSlots;
       });
-    }
-    // ====== กรณีที่ 2: ลากจากช่องขวา กลับไปซ้าย ======
-    else if (typeof source === "number" && destination === "available") {
+    } else if (typeof source === "number" && destination === "available") {
       setSelectedSlots((prev) => {
         const newSlots = [...prev];
         newSlots[source] = null;
         return newSlots;
       });
       setAvailableItems((prev) => [...prev, activeItem]);
-    }
-    // ====== กรณีที่ 3: ลากสลับช่องฝั่งขวาด้วยกันเอง ======
-    else if (typeof source === "number" && typeof destination === "number") {
+    } else if (typeof source === "number" && typeof destination === "number") {
       setSelectedSlots((prev) => {
         const newSlots = [...prev];
         const temp = newSlots[destination];
@@ -158,9 +182,7 @@ export default function StageOrdering({ scenario, onNext }: Props) {
         newSlots[source] = temp;
         return newSlots;
       });
-    }
-    // ====== กรณีที่ 4: สลับลำดับฝั่งซ้าย ======
-    else if (source === "available" && destination === "available") {
+    } else if (source === "available" && destination === "available") {
       const oldIndex = availableItems.findIndex((i) => i.id === activeId);
       const newIndex = availableItems.findIndex((i) => i.id === overId);
       if (oldIndex !== newIndex) {
@@ -169,29 +191,26 @@ export default function StageOrdering({ scenario, onNext }: Props) {
     }
   };
 
-  const isAllCorrect = useMemo(() => {
-    if (selectedSlots.includes(null)) return false;
-    return selectedSlots.every(
-      (item, index) => item?.correctPosition === index,
-    );
-  }, [selectedSlots]);
-
+  // ====== VALIDATION & SUBMISSION ======
   const checkOrder = () => {
-    if (selectedSlots.includes(null)) {
+    // เช็คว่ามีกล่องว่างหรือไม่ (สำหรับ Desktop เท่านั้น ส่วน Mobile ครบอยู่แล้ว)
+    if (!isMobile && selectedSlots.includes(null)) {
       alert("กรุณาเลือกข้อความใส่ให้ครบทุกช่อง");
       return;
     }
 
-    // บันทึกลำดับแรกลง Zustand (First Order)
-    if (!hasSubmitted) {
-      const currentOrderTexts = selectedSlots.map((slot) => {
-        return slot?.text || ""; // ดึง text ออกมาตรงๆ
-      });
+    const currentTexts = isMobile
+      ? mobileItems.map((item) => item.text)
+      : selectedSlots.map((slot) => slot?.text || "");
 
-      // บันทึกลง Zustand (ตอนนี้ค่าจะเป็น ["ข้อความ1", "ข้อความ2", ...])
-      setActivity2Order(currentOrderTexts);
+    if (!hasSubmitted) {
+      setActivity2Order(currentTexts);
       setHasSubmitted(true);
     }
+
+    const isAllCorrect = isMobile
+      ? mobileItems.every((item, index) => item.correctPosition === index)
+      : selectedSlots.every((item, index) => item?.correctPosition === index);
 
     setSubmitStatus(isAllCorrect ? "correct" : "incorrect");
   };
@@ -199,21 +218,18 @@ export default function StageOrdering({ scenario, onNext }: Props) {
   const resetGame = () => {
     setAvailableItems(orderingItems);
     setSelectedSlots(Array(orderingItems.length).fill(null));
+    setMobileItems(orderingItems);
     setSubmitStatus("idle");
   };
 
   const handleNextWithSave = async () => {
     setIsSaving(true);
     try {
-      // สร้าง Payload ตาม ScenarioResult Type
       const result = buildResult();
-
       if (result) {
-        // บันทึกลง Firebase
-        // console.log("Result: ", result);
         if (profile) {
           await saveSimulationResult(profile?.uid!, result);
-          onNext(); // เปลี่ยนหน้า
+          onNext();
         }
       } else {
         alert(
@@ -228,8 +244,9 @@ export default function StageOrdering({ scenario, onNext }: Props) {
     }
   };
 
-  const allMoved = availableItems.length === 0;
+  if (!mounted) return null; // ป้องกัน Hydration Error
 
+  const allMoved = availableItems.length === 0;
   const selectedItemIds = selectedSlots
     .map((item) => item?.id)
     .filter(Boolean) as string[];
@@ -246,135 +263,182 @@ export default function StageOrdering({ scenario, onNext }: Props) {
           className="w-full max-w-[340px] xl:max-w-[400px] object-contain drop-shadow-lg transition-transform duration-300 hover:scale-105"
         />
       </div>
+
       {/* MAIN GAME AREA */}
-      <div className="w-full lg:w-2/4 bg-[#F4F4F4] border-4 border-[#2D8CBA] rounded-[32px] p-8 shadow-lg">
+      <div className="w-full lg:w-2/4 bg-[#F4F4F4] border-4 border-[#2D8CBA] rounded-[32px] p-6 lg:p-8 shadow-lg">
         {/* Header */}
         <div className="text-center mb-6">
           <h2 className="text-xl lg:text-2xl font-bold text-[#2D8CBA]">
             {scenario.orderingActivity.instruction}
           </h2>
           <p className="text-gray-500 text-sm mt-2">
-            ให้ลากข้อความฝั่งซ้ายไปใส่ในช่องฝั่งขวาตามลำดับ
+            {isMobile
+              ? "ลากข้อความขึ้นหรือลงเพื่อเรียงลำดับให้ถูกต้อง"
+              : "ให้ลากข้อความฝั่งซ้ายไปใส่ในช่องฝั่งขวาตามลำดับ"}
           </p>
         </div>
 
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragStart={handleDragStart}
-          onDragEnd={handleDragEnd}
-          onDragOver={handleDragOver}
-        >
-          <div
-            className={`flex flex-col md:flex-row gap-6 transition-all duration-500 ease-in-out items-start ${
-              allMoved ? "justify-center" : ""
-            }`}
+        {isMobile ? (
+          /* ================= MOBILE UI (ONE LIST REORDERING) ================= */
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragStart={handleDragStart}
+            onDragEnd={handleMobileDragEnd}
           >
-            {/* LEFT SIDE (AVAILABLE) */}
+            <div className="w-full mx-auto space-y-3">
+              <SortableContext
+                items={mobileItems.map((i) => i.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                {mobileItems.map((item, index) => {
+                  let boxStyle =
+                    "bg-white border-2 border-solid border-gray-300 text-gray-800";
+                  if (submitStatus !== "idle") {
+                    boxStyle =
+                      item.correctPosition === index
+                        ? "bg-green-100 border-2 border-solid border-green-500 text-gray-800"
+                        : "bg-red-100 border-2 border-solid border-red-500 text-gray-800";
+                  }
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="min-h-[72px] h-auto flex flex-col relative"
+                    >
+                      {/* บอกลำดับตัวเลขด้านซ้าย (Optional: ลบออกได้ถ้าไม่ต้องการ) */}
+                      <div className="absolute left-[-10px] top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-[#2D8CBA] text-white rounded-full text-sm font-bold shadow-md z-10">
+                        {index + 1}
+                      </div>
+                      <SortableItem
+                        id={item.id}
+                        item={item}
+                        className={`w-full h-full min-h-[72px] pl-10 pr-4 py-3 rounded-xl font-semibold shadow-sm leading-tight transition-colors ${boxStyle}`}
+                      />
+                    </div>
+                  );
+                })}
+              </SortableContext>
+            </div>
+            <DragOverlay>
+              {activeItem ? (
+                <div className="px-6 py-3 bg-[#2D8CBA] text-white rounded-xl shadow-xl font-semibold opacity-90 cursor-grabbing">
+                  {activeItem.text}
+                </div>
+              ) : null}
+            </DragOverlay>
+          </DndContext>
+        ) : (
+          /* ================= DESKTOP & IPAD UI (TWO COLUMNS) ================= */
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragStart={handleDragStart}
+            onDragEnd={handleDesktopDragEnd}
+            onDragOver={handleDesktopDragOver}
+          >
             <div
-              className={`transition-all duration-500 ease-in-out overflow-hidden ${
-                allMoved ? "w-0 opacity-0" : "w-full md:w-1/2"
+              className={`flex flex-col md:flex-row gap-6 transition-all duration-500 ease-in-out items-start ${
+                allMoved ? "justify-center" : ""
               }`}
             >
-              <DroppableArea id="available-droppable">
+              {/* LEFT SIDE (AVAILABLE) */}
+              <div
+                className={`transition-all duration-500 ease-in-out overflow-hidden ${
+                  allMoved ? "w-0 opacity-0" : "w-full md:w-1/2"
+                }`}
+              >
+                <DroppableArea id="available-droppable">
+                  <SortableContext
+                    items={availableItems.map((i) => i.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    <div className="space-y-4">
+                      {availableItems.map((item) => (
+                        <div
+                          key={item.id}
+                          className="min-h-[72px] h-auto flex flex-col"
+                        >
+                          <SortableItem
+                            id={item.id}
+                            item={item}
+                            className="w-full h-full min-h-[72px] bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-xl px-5 py-3 font-semibold shadow-sm leading-tight"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </SortableContext>
+                </DroppableArea>
+              </div>
+
+              {/* RIGHT SIDE (SLOTS) */}
+              <div
+                className={`transition-all duration-500 ease-in-out ${
+                  allMoved
+                    ? "w-full md:w-2/3 mx-auto scale-[1.02] translate-y-2"
+                    : "w-full md:w-1/2"
+                }`}
+              >
                 <SortableContext
-                  items={availableItems.map((i) => i.id)}
+                  items={selectedItemIds}
                   strategy={verticalListSortingStrategy}
                 >
                   <div className="space-y-4">
-                    {availableItems.map((item) => (
-                      <div
-                        key={item.id}
-                        className="min-h-[72px] h-auto flex flex-col"
-                      >
-                        <SortableItem
-                          id={item.id}
-                          item={item}
-                          // เพิ่ม w-full และ min-h-[72px] พร้อมปรับ leading-tight เพื่อให้บรรทัดไม่ห่างเกินไป
-                          className="w-full h-full min-h-[72px] bg-gray-200 hover:bg-gray-300 text-gray-800 rounded-xl px-5 py-3 font-semibold shadow-sm leading-tight"
-                        />
-                      </div>
-                    ))}
+                    {selectedSlots.map((item, index) => {
+                      let boxStyle =
+                        "bg-white border-2 border-dashed border-gray-300 text-gray-400";
+                      if (item)
+                        boxStyle =
+                          "bg-white border-2 border-solid border-gray-300 text-gray-800";
+                      if (item && submitStatus !== "idle") {
+                        boxStyle =
+                          item.correctPosition === index
+                            ? "bg-green-100 border-2 border-solid border-green-500 text-gray-800"
+                            : "bg-red-100 border-2 border-solid border-red-500 text-gray-800";
+                      }
+
+                      return (
+                        <div
+                          key={`slot-${index}`}
+                          className="min-h-[72px] h-auto flex flex-col"
+                        >
+                          <DroppableSlot id={`slot-${index}`}>
+                            {item ? (
+                              <SortableItem
+                                id={item.id}
+                                item={item}
+                                className={`w-full h-full min-h-[72px] rounded-xl px-4 py-3 font-medium leading-tight ${boxStyle}`}
+                              />
+                            ) : (
+                              <div
+                                className={`w-full h-full min-h-[72px] rounded-xl flex items-center justify-center text-sm ${boxStyle}`}
+                              >
+                                วางลำดับที่ {index + 1}
+                              </div>
+                            )}
+                          </DroppableSlot>
+                        </div>
+                      );
+                    })}
                   </div>
                 </SortableContext>
-              </DroppableArea>
-            </div>
-
-            {/* RIGHT SIDE (SLOTS) */}
-            <div
-              className={`transition-all duration-500 ease-in-out ${
-                allMoved
-                  ? "w-full md:w-2/3 mx-auto scale-[1.02] translate-y-2"
-                  : "w-full md:w-1/2"
-              }`}
-            >
-              <SortableContext
-                items={selectedItemIds}
-                strategy={verticalListSortingStrategy}
-              >
-                <div className="space-y-4">
-                  {selectedSlots.map((item, index) => {
-                    let boxStyle =
-                      "bg-white border-2 border-dashed border-gray-300 text-gray-400";
-
-                    if (item) {
-                      boxStyle =
-                        "bg-white border-2 border-solid border-gray-300 text-gray-800";
-                    }
-
-                    if (item && submitStatus !== "idle") {
-                      boxStyle =
-                        item.correctPosition === index
-                          ? "bg-green-100 border-2 border-solid border-green-500 text-gray-800"
-                          : "bg-red-100 border-2 border-solid border-red-500 text-gray-800";
-                    }
-
-                    return (
-                      // เปลี่ยนจาก h-[64px] เป็น min-h-[72px] h-auto
-                      <div
-                        key={`slot-${index}`}
-                        className="min-h-[72px] h-auto flex flex-col"
-                      >
-                        <DroppableSlot id={`slot-${index}`}>
-                          {item ? (
-                            <SortableItem
-                              id={item.id}
-                              item={item}
-                              // เพิ่ม w-full min-h-[72px] และ leading-tight
-                              className={`w-full h-full min-h-18 rounded-xl px-4 py-3 font-medium leading-tight ${boxStyle}`}
-                            />
-                          ) : (
-                            <div
-                              // เพิ่ม w-full min-h-[72px]
-                              className={`w-full h-full min-h-18 rounded-xl flex items-center justify-center text-sm ${boxStyle}`}
-                            >
-                              วางลำดับที่ {index + 1}
-                            </div>
-                          )}
-                        </DroppableSlot>
-                      </div>
-                    );
-                  })}
-                </div>
-              </SortableContext>
-            </div>
-          </div>
-
-          <DragOverlay>
-            {activeItem ? (
-              <div className="px-6 py-3 bg-[#2D8CBA] text-white rounded-xl shadow-xl font-semibold opacity-90 cursor-grabbing">
-                {activeItem.text}
               </div>
-            ) : null}
-          </DragOverlay>
-        </DndContext>
+            </div>
+
+            <DragOverlay>
+              {activeItem ? (
+                <div className="px-6 py-3 bg-[#2D8CBA] text-white rounded-xl shadow-xl font-semibold opacity-90 cursor-grabbing">
+                  {activeItem.text}
+                </div>
+              ) : null}
+            </DragOverlay>
+          </DndContext>
+        )}
       </div>
 
       {/* RIGHT PANEL */}
       <div className="w-full lg:w-1/4 flex flex-col items-center justify-center space-y-8 py-8 lg:py-0 self-center">
-        {/* รูปภาพ - ปรับให้เรียงแนวตั้งและขนาดใหญ่ขึ้น */}
         <div className="flex flex-col items-center justify-center gap-6 w-full">
-          {/* ภาพแรก (Info) - ปรับให้ใหญ่ขึ้นและเด่นกว่า */}
           <Image
             alt="Info"
             src={scenario.images.info}
@@ -382,8 +446,6 @@ export default function StageOrdering({ scenario, onNext }: Props) {
             height={280}
             className="object-contain w-full max-w-[280px] drop-shadow-md"
           />
-
-          {/* ภาพที่สอง (Stethoscope) - ปรับให้เล็กลงมาหน่อยเพื่อเป็นส่วนเสริม */}
           <Image
             alt="Stethoscope"
             src="/assets/stethoscope.png"
@@ -393,12 +455,7 @@ export default function StageOrdering({ scenario, onNext }: Props) {
           />
         </div>
 
-        {/* ข้อความและปุ่ม - ปรับขนาดและจัดกึ่งกลาง */}
         <div className="flex flex-col items-center space-y-6 w-full px-2">
-          <p className="text-gray-600 text-base lg:text-lg text-center font-medium leading-relaxed">
-            {/*กรุณาลาก stethoscope ไปที่ปอดเพื่อฟังเสียง*/}
-          </p>
-
           <div className="w-full flex justify-center pt-2">
             {submitStatus === "idle" && (
               <button
@@ -437,7 +494,6 @@ export default function StageOrdering({ scenario, onNext }: Props) {
 }
 
 // ====== SUB COMPONENTS ======
-// (เนื้อหา SortableItem, DroppableArea, DroppableSlot เหมือนเดิมเลยครับ ผมละไว้เพื่อความกระชับ)
 function SortableItem({
   id,
   item,
@@ -466,7 +522,9 @@ function SortableItem({
       style={style}
       {...attributes}
       {...listeners}
-      className={`rounded-xl shadow-sm cursor-grab active:cursor-grabbing px-5 py-3 text-sm md:text-base flex items-center justify-center text-center touch-none ${className || "bg-white border border-gray-200"}`}
+      className={`rounded-xl shadow-sm cursor-grab active:cursor-grabbing px-5 py-3 text-sm md:text-base flex items-center justify-center text-center touch-none ${
+        className || "bg-white border border-gray-200"
+      }`}
     >
       {item.text}
     </div>
@@ -484,7 +542,9 @@ function DroppableArea({
   return (
     <div
       ref={setNodeRef}
-      className={`min-h-[300px] p-2 rounded-2xl transition-colors duration-200 ${isOver ? "bg-gray-200/50" : ""}`}
+      className={`min-h-[300px] p-2 rounded-2xl transition-colors duration-200 ${
+        isOver ? "bg-gray-200/50" : ""
+      }`}
     >
       {children}
     </div>
@@ -502,7 +562,9 @@ function DroppableSlot({
   return (
     <div
       ref={setNodeRef}
-      className={`h-full rounded-xl transition-all duration-200 ${isOver ? "ring-4 ring-[#2D8CBA]/40 scale-[1.03]" : ""}`}
+      className={`h-full rounded-xl transition-all duration-200 ${
+        isOver ? "ring-4 ring-[#2D8CBA]/40 scale-[1.03]" : ""
+      }`}
     >
       {children}
     </div>

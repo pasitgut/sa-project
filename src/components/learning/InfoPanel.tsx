@@ -53,7 +53,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
         {currentData.mechanism && (
           <div>
             <h4 className="font-bold text-[#008CC9] mb-0.5 lg:mb-1 text-[11px] lg:text-base">
-              Mechanism
+              กลไกการเกิด
             </h4>
             <p className="text-gray-600 whitespace-pre-line text-[10px] lg:text-sm">
               {currentData.mechanism}
@@ -64,7 +64,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
         {currentData.characteristics && (
           <div>
             <h4 className="font-bold text-[#008CC9] mb-0.5 lg:mb-1 text-[11px] lg:text-base">
-              Characteristics
+              ลักษณะของเสียง
             </h4>
             <p className="text-gray-600 whitespace-pre-line text-[10px] lg:text-sm">
               {formatListText(currentData.characteristics)}
@@ -75,7 +75,9 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
         {currentData.location && (
           <div>
             <h4 className="font-bold text-[#008CC9] mb-0.5 lg:mb-1 text-[11px] lg:text-base">
-              Location
+              {currentData.type === "normal"
+                ? "ตำแหน่งที่ฟัง"
+                : "ตำแหน่งที่ฟังพบได้บ่อย"}
             </h4>
             <p className="text-gray-600 whitespace-pre-line text-[10px] lg:text-sm">
               {currentData.location}
@@ -86,7 +88,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
         {currentData.diseaseOrCondition && (
           <div>
             <h4 className="font-bold text-[#008CC9] mb-0.5 lg:mb-1 text-[11px] lg:text-base">
-              Disease/Condition
+              โรค หรือภาวะที่พบ {currentData.name} Sound{" "}
             </h4>
             <p className="text-gray-600 whitespace-pre-line text-[10px] lg:text-sm">
               {formatListText(currentData.diseaseOrCondition)}

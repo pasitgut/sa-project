@@ -51,14 +51,14 @@ export default function SimulationPage() {
           <Navbar />
 
           {/* Main Content */}
-          <div className="flex-1 flex flex-col md:flex-row items-center justify-center px-6 md:px-12 lg:px-24 gap-8 md:gap-12 py-8 md:py-0 w-full max-w-7xl mx-auto">
+          <div className="flex-1 flex flex-col md:flex-row items-center justify-center px-6 md:px-10 lg:px-16 gap-10 md:gap-16 py-12 w-full mx-auto">
             {/* Left Column: Text (บนมือถือจะอยู่ด้านล่าง / บน Desktop อยู่ซ้าย) */}
-            <div className="order-2 md:order-1 flex-1 space-y-4 md:space-y-6 w-full max-w-lg flex flex-col items-center md:items-start text-center md:text-left">
+            <div className="order-2 md:order-1 flex-[0.9] space-y-6 md:space-y-8 w-full max-w-3xl *:flex flex-col items-center md:items-start text-center md:text-left">
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#2D8CBA] leading-tight">
                 {currentItem.title}
               </h1>
 
-              <p className="text-gray-600 text-sm md:text-base leading-relaxed text-center md:text-justify px-4 md:px-0">
+              <p className="text-gray-700 text-base md:text-lg leading-relaxed md:leading-loose text-center md:text-left px-2 md:px-0">
                 {currentItem.description}
               </p>
 
@@ -75,11 +75,11 @@ export default function SimulationPage() {
             </div>
 
             {/* Right Column: Image & Navigation (บนมือถือจะอยู่ด้านบน / บน Desktop อยู่ขวา) */}
-            <div className="order-1 md:order-2 flex-1 relative flex justify-center items-center w-full max-w-[280px] sm:max-w-sm md:max-w-md">
+            <div className="order-1 md:order-2 flex-1 relative flex justify-center items-center w-full max-w-sm md:max-w-lg lg:max-w-xl">
               {/* Left Arrow Button */}
               <button
                 onClick={prevSlide}
-                className="absolute -left-6 md:left-0 z-20 p-2 rounded-full bg-white/40 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none hover:bg-white/60 md:hover:bg-white/50 text-[#2D8CBA] transition-all"
+                className="absolute left-[-40px] md:left-[-60px] z-20 p-3  hover:scale-110 transition-all text-[#2D8CBA]"
               >
                 <ChevronLeft
                   className="w-8 h-8 md:w-12 md:h-12"
@@ -92,10 +92,7 @@ export default function SimulationPage() {
                 <div className="w-full h-full relative">
                   {/* เปลี่ยน img กลับไปเป็น <Image /> ของ Next.js ได้ตามต้องการ */}
                   <img
-                    src={
-                      currentItem.images.patient ||
-                      "https://placehold.co/500x500/e2e8f0/2D8CBA?text=Patient+Illustration"
-                    }
+                    src={currentItem.images.patient}
                     alt={currentItem.title}
                     className="object-contain w-full h-full drop-shadow-xl transition-opacity duration-300"
                   />
@@ -105,7 +102,7 @@ export default function SimulationPage() {
               {/* Right Arrow Button */}
               <button
                 onClick={nextSlide}
-                className="absolute -right-6 md:right-0 z-20 p-2 rounded-full bg-white/40 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none hover:bg-white/60 md:hover:bg-white/50 text-[#2D8CBA] transition-all"
+                className="absolute right-[-40px] md:right-[-60px] z-20 p-3 hover:scale-110 transition-all text-[#2D8CBA] "
               >
                 <ChevronRight
                   className="w-8 h-8 md:w-12 md:h-12"

@@ -55,16 +55,7 @@ export default function LungSoundLanding() {
                   </button>
                 </Link>
                 <Link href="/learning">
-                  <button
-                    className={`
-                        px-6 py-2 rounded-full font-medium transition shadow-md min-w-30
-                        ${
-                          !profile?.preTestCompleted
-                            ? "bg-gray-300 text-gray-500 cursor-not-allowed opacity-60"
-                            : " bg-[#008CC9] hover:bg-[#007bb5] text-white cursor-pointer"
-                        }
-                        `}
-                  >
+                  <button className="px-6 py-2 rounded-full font-medium transition shadow-md min-w-30 bg-[#008CC9] hover:bg-[#007bb5] text-white cursor-pointer">
                     Learning materials
                   </button>
                 </Link>

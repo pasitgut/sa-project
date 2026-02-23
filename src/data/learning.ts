@@ -11,6 +11,7 @@ export const soundList = [
 export const contentData: Record<
   string,
   {
+    name: string;
     type: "normal" | "abnormal";
     mechanism?: string;
     characteristics: string;
@@ -20,6 +21,7 @@ export const contentData: Record<
   }
 > = {
   "Vesicular breath sound": {
+    name: "Vesicular breath sound",
     type: "normal",
     mechanism:
       "เกิดจากการที่อากาศเคลื่อนผ่านทางเดินหายใจส่วนปลาย หลอดลมฝอย และถุงลม ทำให้เกิดการสั่นสะเทือนของเนื้อเยื่อปอด",
@@ -28,6 +30,7 @@ export const contentData: Record<
     location: "บริเวณปอดส่วนรอบนอก (peripheral lung fields)",
   },
   Bronchial: {
+    name: "Bronchial",
     type: "abnormal",
     mechanism: "เกิดจากการไหลของอากาศผ่านหลอดลมใหญ่",
     characteristics:
@@ -50,6 +53,7 @@ export const contentData: Record<
       "8. ดูแลให้ยาตามแผนการรักษาของแพทย์ เช่น\n- ยาละลายเสมหะ (Mucolytics / Expectorants)\n- ยาขยายหลอดลม (Bronchodilators)\n- ยาปฏิชีวนะ (Antibiotics) ใช้ในกรณีสงสัยหรือยืนยันการติดเชื้อแบคทีเรีย",
   },
   "Fine Crackles": {
+    name: "Fine Crackles",
     type: "abnormal",
     mechanism:
       "เกิดจากอากาศเคลื่อนผ่านถุงลมปอด หรือทางเดินหายใจที่มีของเหลวคั่งอยู่ หรือเกิดจากถุงลมปอดที่มีของเหลวคั่งอยู่ ทำให้ถุงลมยุบตัว แล้วถูกเปิดออกใหม่ขณะหายใจเข้า (Kallet, 2021) ",
@@ -69,6 +73,7 @@ export const contentData: Record<
       "7. หากพบความผิดปกติหรือการเปลี่ยนแปลงของอาการที่บ่งชี้ถึงการดำเนินโรคที่รุนแรงขึ้น ให้รายงานแพทย์ทันทีเพื่อให้ได้รับการวินิจฉัยและรักษาอย่างทันท่วงที",
   },
   "Coarse Crackles": {
+    name: "Coarse Crackles",
     type: "abnormal",
     mechanism:
       "เสียงที่เกิดจากการมีเสมหะหรือน้ำในหลอดลมใหญ่จำนวนมาก เป็นเสียงที่ได้ยินเฉพาะในช่วงต้นของการหายใจเข้า และมักมีความสัมพันธ์กับ secretion พบได้บ่อยในผู้สูงอายุ เนื่องจากความยืดหยุ่นของหลอดลมลดลง (Landry, J., 2025)",
@@ -87,6 +92,7 @@ export const contentData: Record<
       "6.ส่งเสริมการดื่มน้ำให้เพียงพอ กรณีไม่มีข้อห้าม",
   },
   Rhonchi: {
+    name: "Rhonchi",
     type: "abnormal",
     mechanism:
       "เสียง Rhonchi เกิดจากการมีเสมหะหรือสารคัดหลั่งคั่งค้างในหลอดลมใหญ่ การตีบแคบของทางเดินหายใจส่วนต้น ทำให้ลมที่ผ่านเกิดการสั่นสะเทือนของผนังหลอดลม ส่งผลให้เกิดเสียงต่ำ และต่อเนื่องขณะหายใจ ภาวะดังกล่าวอาจรบกวนการแลกเปลี่ยนก๊าซ และเพิ่มความเสี่ยงต่อภาวะพร่องออกซิเจน (Hayes, K., 2025)",
@@ -107,6 +113,7 @@ export const contentData: Record<
   },
 
   Stridor: {
+    name: "Stridor",
     type: "abnormal",
     mechanism:
       "เกิดจากการอุดกั้นบางส่วนของทางเดินหายใจส่วนบน ตั้งแต่คอ กล่องเสียง จนถึงหลอดลม โดยอากาศไหลผ่านช่องทางที่แคบ ทำให้เกิดเสียงหายใจผิดปกติ ซึ่งพบได้บ่อยในเด็กมากกว่าผู้ใหญ่ เนื่องจากทางเดินหายใจของเด็กมีขนาดแคบกว่าผู้ใหญ่ (Cleveland Clinic, 2022)",
@@ -125,6 +132,7 @@ export const contentData: Record<
       "7. ให้ยาลดการอักเสบและบวมของทางเดินหายใจตามแผนการรักษาของแพทย์",
   },
   Wheezes: {
+    name: "Wheezes",
     type: "abnormal",
     mechanism:
       "Wheeze คือ เสียงหายใจผิดปกติที่บ่งชี้ถึงภาวะตีบแคบของทางเดินหายใจส่วนปลาย (peripheral airway obstruction) เมื่ออากาศถูกพ่นผ่านทางแคบ จึงเกิดเป็นเสียงหวีด (สุชาดา ศรีทิพยวรรณ, 2567)",

@@ -43,12 +43,19 @@ const Navbar = () => {
   return (
     <nav className="flex justify-between items-center py-4 px-6 md:px-8 bg-transparent relative">
       {/* Logo */}
-      <Link href="/" className=" -mt-2">
-        <Image alt="logo" src="/assets/logolung.png" width={350} height={250} />
+      <Link href="/" className="flex items-center">
+        <Image
+          alt="logo"
+          src="/assets/logolung.png"
+          width={180}
+          height={60}
+          className="object-contain h-14 w-auto"
+          priority
+        />
       </Link>
 
       {/* Desktop Menu */}
-      <div className="hidden md:flex -mt-10 items-center gap-6 text-[#008CC9] text-xl font-medium">
+      <div className="hidden md:flex items-center gap-6 text-[#008CC9] text-xl font-medium">
         <Link href="/" className="hover:underline hover:font-bold">
           Home
         </Link>
