@@ -89,11 +89,35 @@ export default function AboutUs() {
                   width={1000}
                   height={1000}
                 />
+
+                <Image
+                  src={"/assets/b.png"}
+                  alt="Home Illustration 1"
+                  className="w-full h-auto drop-shadow-xl scale-125 right-150 relative z-20"
+                  width={80}
+                  height={200}
+                />
                 
+                <Image
+                  src={"/assets/i.png"}
+                  alt="Home Illustration 1"
+                  className="w-full h-auto drop-shadow-xl scale-125 right-150 -top-50 relative z-20"
+                  width={50}
+                  height={200}
+                />
+
+                <Image
+                  src={"/assets/l.png"}
+                  alt="Home Illustration 1"
+                  className="w-full h-auto drop-shadow-xl scale-125 right-185 -bottom-50 relative z-20"
+                  width={100}
+                  height={200}
+                />
+
                 <Image
                   src={"/assets/home-2.png"}
                   alt="Home Illustration 2"
-                  className="w-2/3 sm:w-3/4 h-auto drop-shadow-2xl absolute -bottom-10 right-0 translate-x-12 lg:translate-x-20 z-10"
+                  className="w-2/3 sm:w-3/4 h-auto drop-shadow-2xl absolute -bottom-18 right-0 translate-x-12 lg:translate-x-20 z-10"
                   width={1000}
                   height={1000}
                 />

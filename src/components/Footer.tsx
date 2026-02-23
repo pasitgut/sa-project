@@ -52,7 +52,7 @@ export default function Footer() {
                 rel="noreferrer" 
                 className="text-[#008CC9] hover:underline"
               >
-                [ระบุแหล่งที่มาเสียง/ตำราแพทย์]
+                Nursing Khon Kaen University
               </a>
             </p>
           </div>
