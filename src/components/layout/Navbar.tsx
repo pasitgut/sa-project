@@ -43,25 +43,21 @@ const Navbar = () => {
   return (
     <nav className="flex justify-between items-center py-4 px-6 md:px-8 bg-transparent relative">
       {/* Logo */}
-      <Link
-        href="/"
-        className="flex items-center gap-2 text-[#006E90] font-bold text-xl md:text-2xl"
-      >
-        <Activity className="w-7 h-7 md:w-8 md:h-8" />
-        <span>Lung Sound Learn</span>
+      <Link href="/" className=" -mt-2">
+        <Image alt="logo" src="/assets/logolung.png" width={350} height={250} />
       </Link>
 
       {/* Desktop Menu */}
-      <div className="hidden md:flex items-center gap-6 text-[#008CC9] text-lg font-medium">
-        <Link href="/" className="hover:underline">
+      <div className="hidden md:flex -mt-10 items-center gap-6 text-[#008CC9] text-xl font-medium">
+        <Link href="/" className="hover:underline hover:font-bold">
           Home
         </Link>
         {!profile?.surveyCompleted && profile?.postTestCompleted && (
-          <Link href="/survey" className="hover:underline">
+          <Link href="/survey" className="hover:underline hover:font-bold">
             Servey
           </Link>
         )}
-        <Link href="/about" className="hover:underline">
+        <Link href="/about" className="hover:underline hover:font-bold">
           About us
         </Link>
 

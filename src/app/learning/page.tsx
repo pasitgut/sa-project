@@ -23,7 +23,7 @@ export default function LearningMediaPage() {
     if (!profile) return;
     const init = async () => {
       if (!profile?.preTestCompleted) {
-        router.push("/");
+        router.push("/pre-test");
         return;
       }
     };

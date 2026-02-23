@@ -56,7 +56,6 @@ export default function LungSoundLanding() {
                 </Link>
                 <Link href="/learning">
                   <button
-                    disabled={!profile?.preTestCompleted}
                     className={`
                         px-6 py-2 rounded-full font-medium transition shadow-md min-w-30
                         ${
