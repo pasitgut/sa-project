@@ -39,7 +39,7 @@ export default function LearningMediaPage() {
         <div className="absolute inset-0 z-0 opacity-30 pointer-events-none bg-[radial-gradient(circle_at_center,var(--tw-gradient-stops))] from-blue-100 to-transparent"></div>
 
         {/* Navbar */}
-        <div className="relative z-20 flex-shrink-0 hidden lg:block">
+        <div className="relative z-20 flex-shrink-0 lg:block">
           <Navbar />
         </div>
 
