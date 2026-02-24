@@ -26,7 +26,7 @@ export default function YearSelectPage() {
     try {
       await updateUserYear(user.uid, selectedYear);
       await refreshProfile();
-      router.push("/dashboard");
+      router.push("/");
     } catch (err) {
       console.error(err);
     } finally {
