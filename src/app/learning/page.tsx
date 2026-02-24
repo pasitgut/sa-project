@@ -55,7 +55,7 @@ export default function LearningMediaPage() {
           </div>
 
           {/* === ศูนย์กลาง: โมเดล 3D === */}
-          <div className="order-1 lg:order-2 lg:col-span-5 w-full h-[45vh] lg:h-[calc(100vh-160px)] flex items-center justify-center flex-shrink-0 relative z-10">
+          <div className="order-1 lg:order-2 lg:col-span-5 w-full h-[35vh] md:h-[45vh] lg:h-[calc(100vh-160px)] flex items-center justify-center flex-shrink-0 relative z-10">
             <LungModel
               modelPath={
                 currentModel === "inside"
@@ -66,36 +66,37 @@ export default function LearningMediaPage() {
           </div>
 
           {/* === [Mobile/iPad Only] Legend & Switch === */}
-          <div className="lg:hidden order-2 flex-shrink-0 pb-3 pt-0 w-full flex items-center justify-center gap-3 md:gap-6 z-20">
+          <div className="lg:hidden order-2 flex-shrink-0 pb-2 -mt-2 md:mt-0 pt-0 w-full flex items-center justify-center gap-3 md:gap-6 z-20">
             <div className="grid grid-cols-2 gap-x-5 gap-y-1.5 text-[10px] sm:text-xs md:text-sm font-bold w-auto">
-              <div className="flex items-center gap-1.5 text-[#2D8CBA]">
-                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#2D8CBA]"></span>{" "}
+              <div className="flex items-center gap-1.5 text-[#D32F2F] ">
+                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#D32F2F]"></span>{" "}
                 Trachea
               </div>
-              <div className="flex items-center gap-1.5 text-[#D32F2F]">
-                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#D32F2F]"></span>{" "}
+              <div className="flex items-center gap-1.5 text-[#C2185B] ">
+                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#C2185B] "></span>{" "}
                 Upper lobe
               </div>
-              <div className="flex items-center gap-1.5 text-[#F57C00]">
-                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#F57C00]"></span>{" "}
+              <div className="flex items-center gap-1.5 text-[#2D8CBA] ">
+                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#2D8CBA] "></span>{" "}
                 Middle lobe
               </div>
-              <div className="flex items-center gap-1.5 text-[#C2185B]">
-                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#C2185B]"></span>{" "}
+              <div className="flex items-center gap-1.5 text-[#FBC02D]">
+                <span className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full bg-[#FBC02D]"></span>{" "}
                 Lower lobe
               </div>
             </div>
 
             <button
-  onClick={handleSwitchModel}
-  className="pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform flex items-center justify-center"
->Change mode
-  <img
-    src="/assets/standing-human-body-silhouette.png"
-    alt="Switch Model"
-    className="h-7 w-7 md:h-9 md:w-9 object-contain"
-  />
-</button>
+              onClick={handleSwitchModel}
+              className="pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform flex items-center justify-center"
+            >
+              Change mode
+              <img
+                src="/assets/standing-human-body-silhouette.png"
+                alt="Switch Model"
+                className="h-7 w-7 md:h-9 md:w-9 object-contain"
+              />
+            </button>
             {/* <button
               onClick={handleSwitchModel}
               className="text-[#004e64] pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform"
@@ -122,7 +123,7 @@ export default function LearningMediaPage() {
             {/* ขวา: Info Panel 
                           - ใน iPad (md) ใช้ flex-1 เพื่อให้ขยายพื้นที่กินส่วนที่เหลือจากเมนู
                       */}
-            <div className="flex-1 lg:w-full lg:order-3 lg:col-span-4 flex flex-col h-full lg:h-[calc(100vh-160px)] overflow-hidden lg:justify-center lg:pb-10 flex-shrink-0" >
+            <div className="flex-1 lg:w-full lg:order-3 lg:col-span-4 flex flex-col h-full lg:h-[calc(100vh-160px)] overflow-hidden lg:justify-center lg:pb-10 flex-shrink-0">
               <InfoPanel
                 activeSound={activeSound}
                 switchModel={handleSwitchModel}

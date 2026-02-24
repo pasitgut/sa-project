@@ -40,11 +40,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
         {/* ป้ายกำกับ Normal / Abnormal */}
         <div className="hidden lg:flex items-center gap-2 mb-2">
           <span
-            className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider ${
-              currentData.type === "normal"
-                ? "bg-green-100 text-green-700 border border-green-200"
-                : "bg-red-100 text-red-700 border border-red-200"
-            }`}
+            className={`px-3 py-1 text-xs font-bold rounded-full uppercase tracking-wider ${currentData.type === "normal"
+              ? "bg-green-100 text-green-700 border border-green-200"
+              : "bg-red-100 text-red-700 border border-red-200"
+              }`}
           >
             {currentData.type} Sound
           </span>
@@ -122,7 +121,7 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
   };
 
   return (
-    <div className="flex flex-col gap-2 lg:gap-6 w-full max-w-md h-full">
+    <div className="flex flex-col gap-2 lg:gap-6 w-full max-w-md flex-1 min-h-0">
       {/* ================= DESKTOP HEADER ================= */}
       <h2 className="hidden lg:block text-3xl font-bold text-[#008CC9]">
         Learning materials
@@ -130,55 +129,38 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
 
       {/* Legend & Icon - ONLY DESKTOP */}
       <div className="hidden lg:flex items-start justify-between">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm font-medium text-[#008CC9]">
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-blue-500 ring-2 ring-blue-200"></span>{" "}
+        <div className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm font-medium">
+          <div className="flex items-center gap-2 text-[#D32F2F]">
+            <span className="w-3 h-3 rounded-full bg-[#D32F2F]"></span>{" "}
             Trachea
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-red-500 ring-2 ring-red-200"></span>{" "}
+          <div className="flex items-center gap-2 text-[#C2185B]">
+            <span className="w-3 h-3 rounded-full bg-[#C2185B]"></span>{" "}
             Upper lobe
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-orange-500 ring-2 ring-orange-200"></span>{" "}
+          <div className="flex items-center gap-2 text-[#2D8CBA]">
+            <span className="w-3 h-3 rounded-full bg-[#2D8CBA]"></span>{" "}
             Middle lobe
           </div>
-          <div className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-fuchsia-500 ring-2 ring-fuchsia-200"></span>{" "}
+          <div className="flex items-center gap-2 text-[#FBC02D]">
+            <span className="w-3 h-3 rounded-full bg-[#FBC02D]"></span>{" "}
             Lower lobe
           </div>
         </div>
-        {/* <div className="text-[#004e64]">
-        <button
-  onClick={switchModel}
-  className="pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform flex items-center justify-center"
->
-  <img
-    src="/assets/standing-human-body-silhouette.png"
-    alt="Switch Model"
-    className="h-7 w-7 md:h-9 md:w-9 object-contain"
-  />
-</button>
-          <button
-            onClick={switchModel}
-            className="hover:scale-105 transition-transform"
-          >
-            <User className="h-12 w-12" />
-          </button>
-        </div> */}
 
         <div className="text-[#004e64]">
-        <button
-  onClick={switchModel}
-  className="pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform flex items-center justify-center"
->Change mode
-  <img
-    src="/assets/standing-human-body-silhouette.png"
-    alt="Switch Model"
-    className="h-7 w-7 md:h-9 md:w-9 object-contain"
-  />
-</button></div>
-        
+          <button
+            onClick={switchModel}
+            className="pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform flex items-center justify-center"
+          >
+            Change mode
+            <img
+              src="/assets/standing-human-body-silhouette.png"
+              alt="Switch Model"
+              className="h-7 w-7 md:h-9 md:w-9 object-contain"
+            />
+          </button>
+        </div>
       </div>
       {/* ================================================== */}
 
@@ -190,11 +172,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
             onClick={() => setActiveTab("general")}
             className={`
                 px-2 py-1.5 lg:px-6 lg:py-2 rounded-full font-bold text-[10px] lg:text-lg transition-all border lg:border-2 flex-1 lg:flex-none text-center
-                ${
-                  activeTab === "general"
-                    ? "bg-[#008CC9] text-white border-[#008CC9]"
-                    : "bg-white text-[#008CC9] border-[#008CC9] hover:bg-blue-50"
-                }
+                ${activeTab === "general"
+                ? "bg-[#008CC9] text-white border-[#008CC9]"
+                : "bg-white text-[#008CC9] border-[#008CC9] hover:bg-blue-50"
+              }
             `}
           >
             <span className="lg:hidden">General</span>
@@ -206,11 +187,10 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
               onClick={() => setActiveTab("nursing")}
               className={`
                     flex items-center justify-center gap-1 lg:gap-2 px-2 py-1.5 lg:px-6 lg:py-2 rounded-full font-bold text-[10px] lg:text-lg transition-all border lg:border-2 flex-1 lg:flex-none
-                    ${
-                      activeTab === "nursing"
-                        ? "bg-[#008CC9] text-white border-[#008CC9]"
-                        : "bg-white text-[#008CC9] border-[#008CC9] hover:bg-blue-50"
-                    }
+                    ${activeTab === "nursing"
+                  ? "bg-[#008CC9] text-white border-[#008CC9]"
+                  : "bg-white text-[#008CC9] border-[#008CC9] hover:bg-blue-50"
+                }
                 `}
             >
               <Stethoscope className="w-3 h-3 lg:w-5 lg:h-5" />
@@ -220,9 +200,9 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
         </div>
 
         {/* กล่องเนื้อหาและการเล่นเสียง */}
-        <div className="border border-[#008CC9] lg:border-2 rounded-[20px] lg:rounded-2xl p-3 lg:p-6 bg-white relative flex-1 flex flex-col justify-between shadow-sm min-h-[180px] lg:min-h-[300px]">
+        <div className="border border-[#008CC9] lg:border-2 rounded-[20px] lg:rounded-2xl p-3 lg:p-6 bg-white relative flex-1 flex flex-col justify-between shadow-sm min-h-0">
           {/* Scrollable Content */}
-          <div className="leading-relaxed animate-fadeIn overflow-y-auto h-full pr-1.5 lg:pr-2 scrollbar-thin scrollbar-thumb-blue-200 scrollbar-track-transparent">
+          <div className="flex-1 min-h-0 leading-relaxed animate-fadeIn overflow-y-auto pr-1.5 lg:pr-2 scrollbar-thin scrollbar-thumb-blue-200 scrollbar-track-transparent">
             {activeTab === "general"
               ? renderGeneralContent()
               : renderNursingContent()}
