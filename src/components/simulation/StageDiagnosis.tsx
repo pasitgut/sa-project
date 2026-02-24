@@ -153,12 +153,12 @@ export default function StageDiagnosis({ scenario, onNext }: Props) {
           <div className="flex-1 w-full max-w-md mx-auto space-y-6">
             {/* ปรับแก้ตรงนี้ เพิ่ม flex-wrap และ justify-center */}
             <div className="flex flex-wrap justify-center items-center gap-6">
-              <div className="w-2/5 min-w-[120px]">
+              <div className="w-2/3 min-w-[320px]">
                 <Image
                   alt="Info"
                   src={scenario.images.info}
-                  width={250}
-                  height={250}
+                  width={800}
+                  height={500}
                   className="w-full h-auto object-contain"
                 />
               </div>
