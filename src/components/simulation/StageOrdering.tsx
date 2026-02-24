@@ -25,7 +25,6 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 
 interface Props {
@@ -53,7 +52,7 @@ export default function StageOrdering({ scenario, onNext }: Props) {
   useEffect(() => {
     setMounted(true);
     const handleResize = () => {
-      setIsMobile(window.innerWidth < 768); // น้อยกว่า 768px (iPad portrait) ถือว่าเป็น Mobile
+      setIsMobile(window.innerWidth < 768); // น้อยกว่า 768px ถือว่าเป็น Mobile
     };
     handleResize();
     window.addEventListener("resize", handleResize);
@@ -66,7 +65,7 @@ export default function StageOrdering({ scenario, onNext }: Props) {
   const [selectedSlots, setSelectedSlots] = useState<(OrderingItem | null)[]>(
     Array(orderingItems.length).fill(null),
   );
-  const [mobileItems, setMobileItems] = useState<OrderingItem[]>(orderingItems); // State สำหรับ Mobile
+  const [mobileItems, setMobileItems] = useState<OrderingItem[]>(orderingItems);
   const [activeItem, setActiveItem] = useState<OrderingItem | null>(null);
   const [submitStatus, setSubmitStatus] = useState<
     "idle" | "correct" | "incorrect"
@@ -193,7 +192,6 @@ export default function StageOrdering({ scenario, onNext }: Props) {
 
   // ====== VALIDATION & SUBMISSION ======
   const checkOrder = () => {
-    // เช็คว่ามีกล่องว่างหรือไม่ (สำหรับ Desktop เท่านั้น ส่วน Mobile ครบอยู่แล้ว)
     if (!isMobile && selectedSlots.includes(null)) {
       alert("กรุณาเลือกข้อความใส่ให้ครบทุกช่อง");
       return;
@@ -244,7 +242,7 @@ export default function StageOrdering({ scenario, onNext }: Props) {
     }
   };
 
-  if (!mounted) return null; // ป้องกัน Hydration Error
+  if (!mounted) return null;
 
   const allMoved = availableItems.length === 0;
   const selectedItemIds = selectedSlots
@@ -252,26 +250,15 @@ export default function StageOrdering({ scenario, onNext }: Props) {
     .filter(Boolean) as string[];
 
   return (
-    <div className="max-w-7xl mx-auto flex flex-col lg:flex-row gap-8 items-start justify-center px-4">
-      {/* LEFT IMAGE */}
-      <div className="hidden lg:flex lg:w-1/4 flex-col items-center justify-center self-center">
-        <Image
-          src={scenario.images.patient}
-          alt="Patient"
-          width={500}
-          height={500}
-          className="w-full max-w-[340px] xl:max-w-[400px] object-contain drop-shadow-lg transition-transform duration-300 hover:scale-105"
-        />
-      </div>
-
-      {/* MAIN GAME AREA */}
-      <div className="w-full lg:w-2/4 bg-[#F4F4F4] border-4 border-[#2D8CBA] rounded-[32px] p-6 lg:p-8 shadow-lg">
+    <div className="max-w-5xl mx-auto px-4 py-8 flex flex-col items-center w-full">
+      {/* MAIN GAME AREA - ขยายเต็มพื้นที่ */}
+      <div className="w-full bg-[#F4F4F4] border-4 border-[#2D8CBA] rounded-[32px] p-6 lg:p-10 shadow-lg flex flex-col">
         {/* Header */}
-        <div className="text-center mb-6">
-          <h2 className="text-xl lg:text-2xl font-bold text-[#2D8CBA]">
+        <div className="text-center mb-8">
+          <h2 className="text-xl lg:text-3xl font-bold text-[#2D8CBA]">
             {scenario.orderingActivity.instruction}
           </h2>
-          <p className="text-gray-500 text-sm mt-2">
+          <p className="text-gray-500 text-sm md:text-base mt-2">
             {isMobile
               ? "ลากข้อความขึ้นหรือลงเพื่อเรียงลำดับให้ถูกต้อง"
               : "ให้ลากข้อความฝั่งซ้ายไปใส่ในช่องฝั่งขวาตามลำดับ"}
@@ -286,7 +273,7 @@ export default function StageOrdering({ scenario, onNext }: Props) {
             onDragStart={handleDragStart}
             onDragEnd={handleMobileDragEnd}
           >
-            <div className="w-full mx-auto space-y-3">
+            <div className="w-full max-w-2xl mx-auto space-y-4 mb-8">
               <SortableContext
                 items={mobileItems.map((i) => i.id)}
                 strategy={verticalListSortingStrategy}
@@ -306,7 +293,6 @@ export default function StageOrdering({ scenario, onNext }: Props) {
                       key={item.id}
                       className="min-h-[72px] h-auto flex flex-col relative"
                     >
-                      {/* บอกลำดับตัวเลขด้านซ้าย (Optional: ลบออกได้ถ้าไม่ต้องการ) */}
                       <div className="absolute left-[-10px] top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center bg-[#2D8CBA] text-white rounded-full text-sm font-bold shadow-md z-10">
                         {index + 1}
                       </div>
@@ -338,7 +324,7 @@ export default function StageOrdering({ scenario, onNext }: Props) {
             onDragOver={handleDesktopDragOver}
           >
             <div
-              className={`flex flex-col md:flex-row gap-6 transition-all duration-500 ease-in-out items-start ${
+              className={`flex flex-col md:flex-row gap-8 transition-all duration-500 ease-in-out items-start mb-8 ${
                 allMoved ? "justify-center" : ""
               }`}
             >
@@ -375,7 +361,7 @@ export default function StageOrdering({ scenario, onNext }: Props) {
               <div
                 className={`transition-all duration-500 ease-in-out ${
                   allMoved
-                    ? "w-full md:w-2/3 mx-auto scale-[1.02] translate-y-2"
+                    ? "w-full md:w-3/4 mx-auto scale-[1.02] translate-y-2"
                     : "w-full md:w-1/2"
                 }`}
               >
@@ -434,59 +420,38 @@ export default function StageOrdering({ scenario, onNext }: Props) {
             </DragOverlay>
           </DndContext>
         )}
-      </div>
 
-      {/* RIGHT PANEL */}
-      <div className="w-full lg:w-1/4 flex flex-col items-center justify-center space-y-8 py-8 lg:py-0 self-center">
-        <div className="flex flex-col items-center justify-center gap-6 w-full">
-          <Image
-            alt="Info"
-            src={scenario.images.info}
-            width={280}
-            height={280}
-            className="object-contain w-full max-w-[280px] drop-shadow-md"
-          />
-          <Image
-            alt="Stethoscope"
-            src="/assets/stethoscope.png"
-            width={180}
-            height={180}
-            className="object-contain w-2/3 max-w-[180px] drop-shadow-md"
-          />
-        </div>
-
-        <div className="flex flex-col items-center space-y-6 w-full px-2">
-          <div className="w-full flex justify-center pt-2">
-            {submitStatus === "idle" && (
-              <button
-                onClick={checkOrder}
-                className="bg-[#2D8CBA] text-white px-10 py-4 text-lg rounded-full font-bold shadow-lg hover:bg-[#24769c] transition-all transform hover:scale-105"
-              >
-                ยืนยันคำตอบ
-              </button>
-            )}
-            {submitStatus === "incorrect" && (
-              <button
-                onClick={resetGame}
-                className="bg-red-500 text-white px-10 py-4 text-lg rounded-full font-bold shadow-lg hover:bg-red-600 transition-all transform hover:scale-105"
-              >
-                ทำอีกครั้ง
-              </button>
-            )}
-            {submitStatus === "correct" && (
-              <button
-                onClick={handleNextWithSave}
-                disabled={isSaving}
-                className={`${
-                  isSaving
-                    ? "bg-green-400 cursor-not-allowed"
-                    : "bg-green-600 hover:bg-green-700 animate-bounce"
-                } text-white px-10 py-4 text-lg rounded-full font-bold shadow-lg min-w-[180px]`}
-              >
-                {isSaving ? "กำลังบันทึก..." : "ถัดไป"}
-              </button>
-            )}
-          </div>
+        {/* ================= BUTTONS AREA ================= */}
+        <div className="w-full flex justify-center pt-8 border-t-2 border-gray-200 mt-auto">
+          {submitStatus === "idle" && (
+            <button
+              onClick={checkOrder}
+              className="bg-[#2D8CBA] text-white px-12 py-4 text-lg md:text-xl rounded-full font-bold shadow-lg hover:bg-[#24769c] transition-all transform hover:scale-105"
+            >
+              ยืนยันคำตอบ
+            </button>
+          )}
+          {submitStatus === "incorrect" && (
+            <button
+              onClick={resetGame}
+              className="bg-red-500 text-white px-12 py-4 text-lg md:text-xl rounded-full font-bold shadow-lg hover:bg-red-600 transition-all transform hover:scale-105"
+            >
+              ทำอีกครั้ง
+            </button>
+          )}
+          {submitStatus === "correct" && (
+            <button
+              onClick={handleNextWithSave}
+              disabled={isSaving}
+              className={`${
+                isSaving
+                  ? "bg-green-400 cursor-not-allowed"
+                  : "bg-green-600 hover:bg-green-700 animate-bounce"
+              } text-white px-12 py-4 text-lg md:text-xl rounded-full font-bold shadow-lg min-w-[200px]`}
+            >
+              {isSaving ? "กำลังบันทึก..." : "ถัดไป"}
+            </button>
+          )}
         </div>
       </div>
     </div>

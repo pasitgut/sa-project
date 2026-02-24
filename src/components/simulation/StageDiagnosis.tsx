@@ -10,7 +10,7 @@ import {
 } from "@dnd-kit/core";
 import { CSS } from "@dnd-kit/utilities";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ProtectedRoute from "../layout/ProtectedRoute";
 import { ArrowRight } from "lucide-react";
 import { useScenario } from "@/hooks/useScenario";
@@ -168,7 +168,7 @@ export default function StageDiagnosis({ scenario, onNext }: Props) {
                 })}
               </div>
 
-              <div className="flex justify-center pt-4">
+              <div className="flex justify-center pt-4 pb-12 lg:pb-0">
                 {!submitted ? (
                   <button
                     onClick={handleSubmit}
@@ -223,11 +223,13 @@ function DraggableStethoscope() {
 }
 function DroppableZone({
   id,
-  position,
+  left,
+  top,
   activeZone,
 }: {
   id: string;
-  position: string;
+  left: number;
+  top: number;
   activeZone: string | null;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id });
@@ -236,24 +238,32 @@ function DroppableZone({
   return (
     <div
       ref={setNodeRef}
+      style={{
+        position: "absolute",
+        left,
+        top,
+        transform: "translate(-50%, -50%)",
+      }}
       className={`
-        absolute ${position}
         w-4 h-4
         rounded-full border shadow
-        -translate-x-1/2 -translate-y-1/2
         transition-all duration-150
-        ${
-          isActive
-            ? "bg-green-500 border-green-600 animate-ping"
-            : isOver
-              ? "bg-blue-500 border-blue-600"
-              : "bg-red-400 border-red-500"
+        ${isActive
+          ? "bg-green-500 border-green-600 animate-ping"
+          : isOver
+            ? "bg-blue-500 border-blue-600"
+            : "bg-red-400 border-red-500"
         }
       `}
     />
   );
 }
 
+/**
+ * Renders the patient image and overlays drop zones at positions that
+ * are relative to the *rendered* image (not the container), so they
+ * stay correctly placed at every viewport size.
+ */
 function PatientWithZones({
   image,
   zones,
@@ -263,18 +273,71 @@ function PatientWithZones({
   zones: SimulationScenario["droppableZones"];
   activeZone: string | null;
 }) {
-  return (
-    <div className="relative w-full max-w-xl aspect-video">
-      <Image src={image} alt="Patient" fill className="object-contain" />
+  const containerRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
 
-      {zones.map((zone) => (
-        <DroppableZone
-          key={zone.id}
-          id={zone.id}
-          position={zone.position}
-          activeZone={activeZone}
-        />
-      ))}
+  // Pixel rect of the actual rendered image inside the container
+  const [imgRect, setImgRect] = useState<{
+    left: number;
+    top: number;
+    width: number;
+    height: number;
+  } | null>(null);
+
+  const computeImgRect = () => {
+    const img = imgRef.current;
+    const container = containerRef.current;
+    if (!img || !container) return;
+
+    const naturalW = img.naturalWidth;
+    const naturalH = img.naturalHeight;
+    if (!naturalW || !naturalH) return;
+
+    const containerW = container.clientWidth;
+    const containerH = container.clientHeight;
+
+    // object-contain: scale to fit while preserving aspect ratio
+    const scale = Math.min(containerW / naturalW, containerH / naturalH);
+    const renderedW = naturalW * scale;
+    const renderedH = naturalH * scale;
+
+    setImgRect({
+      left: (containerW - renderedW) / 2,
+      top: (containerH - renderedH) / 2,
+      width: renderedW,
+      height: renderedH,
+    });
+  };
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const observer = new ResizeObserver(computeImgRect);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className="relative w-full max-w-xl aspect-video">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={imgRef}
+        src={image}
+        alt="Patient"
+        onLoad={computeImgRect}
+        className="w-full h-full object-contain"
+      />
+
+      {imgRect &&
+        zones.map((zone) => (
+          <DroppableZone
+            key={zone.id}
+            id={zone.id}
+            left={imgRect.left + (zone.position.x / 100) * imgRect.width}
+            top={imgRect.top + (zone.position.y / 100) * imgRect.height}
+            activeZone={activeZone}
+          />
+        ))}
     </div>
   );
 }

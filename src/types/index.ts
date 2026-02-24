@@ -85,7 +85,8 @@ export interface DraggableItem {
 export interface DroppableZone {
   id: string;
   label: string;
-  position: string;
+  /** Position as percentage (0–100) relative to the actual rendered image size */
+  position: { x: number; y: number };
   audioUrl: string;
 }
 

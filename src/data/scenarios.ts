@@ -23,7 +23,7 @@ export const scenariosData: SimulationScenario[] = [
       {
         id: "lung-left",
         label: "Left Lung",
-        position: "top-[63%] left-[65%]",
+        position: { x: 65, y: 63 },
         audioUrl: "/audios/ronchicrackle.mp3",
       },
       // {
@@ -96,13 +96,13 @@ export const scenariosData: SimulationScenario[] = [
       {
         id: "lung-left",
         label: "Left Lung",
-        position: "top-[63%] left-[65%]",
+        position: { x: 65, y: 63 },
         audioUrl: "/audios/ronchicrackle.mp3",
       },
       {
         id: "lung-right",
         label: "Right Lung",
-        position: "top-[71%] left-[73%]",
+        position: { x: 73, y: 71 },
         audioUrl: "/audios/finecrackle.mp3",
       },
     ],
@@ -179,7 +179,7 @@ export const scenariosData: SimulationScenario[] = [
       {
         id: "lung-left",
         label: "Left Lung",
-        position: "top-[63%] left-[65%]",
+        position: { x: 65, y: 63 },
         audioUrl: "/audios/wheezes.mp3",
       },
     ],
