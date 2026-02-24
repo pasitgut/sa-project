@@ -478,7 +478,7 @@ export const postTestSets: ExamSet[] = [
         id: "post2-q8",
         type: "multiple",
         question:
-          "เสียงปอดที่ผิดปกติเสียงใดต่อไปนี้เกี่ยว ข้องกับการมีเสมหะในทางเดินหายใจ",
+          "เสียงปอดที่ผิดปกติเสียงใดต่อไปนี้เกี่ยวข้องกับการมีเสมหะในทางเดินหายใจ",
         options: ["Rhonchi", "Coarse crackles", "Fine crackles", "Wheeze"],
         correctAnswers: [0, 1],
       },

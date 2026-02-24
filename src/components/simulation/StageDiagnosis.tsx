@@ -42,7 +42,7 @@ export default function StageDiagnosis({ scenario, onNext }: Props) {
               audioRef.current.pause();
               audioRef.current.currentTime = 0;
             }
-          }).catch(() => { });
+          }).catch(() => {});
         }
         document.removeEventListener("touchstart", unlockAudio);
         document.removeEventListener("click", unlockAudio);
@@ -151,14 +151,17 @@ export default function StageDiagnosis({ scenario, onNext }: Props) {
 
           {/* Right: Monitor & Question */}
           <div className="flex-1 w-full max-w-md mx-auto space-y-6">
-            <div className="flex gap-6 ">
-              <Image
-                alt="Info"
-                src={scenario.images.info}
-                width={250}
-                height={250}
-                className="object-contain"
-              />
+            {/* ปรับแก้ตรงนี้ เพิ่ม flex-wrap และ justify-center */}
+            <div className="flex flex-wrap justify-center items-center gap-6">
+              <div className="w-2/5 min-w-[120px]">
+                <Image
+                  alt="Info"
+                  src={scenario.images.info}
+                  width={250}
+                  height={250}
+                  className="w-full h-auto object-contain"
+                />
+              </div>
 
               <DraggableStethoscope />
             </div>
@@ -241,13 +244,16 @@ function DraggableStethoscope() {
       style={style}
       {...listeners}
       {...attributes}
-      className="cursor-grab active:cursor-grabbing touch-none"
+      // เพิ่ม w-2/5 หรือกำหนดขนาดให้สัมพันธ์กับหน้าจอ
+      className="cursor-grab active:cursor-grabbing touch-none w-2/5 min-w-[120px]"
     >
       <Image
         alt="Stethoscope"
         src="/assets/stethoscope.png"
         width={300}
         height={300}
+        // ปรับให้รูปภาพ scale ตามขนาดกล่อง
+        className="w-full h-auto object-contain drop-shadow-md"
       />
     </div>
   );
@@ -279,11 +285,12 @@ function DroppableZone({
         w-4 h-4
         rounded-full border shadow
         transition-all duration-150
-        ${isActive
-          ? "bg-green-500 border-green-600 animate-ping"
-          : isOver
-            ? "bg-blue-500 border-blue-600"
-            : "bg-red-400 border-red-500"
+        ${
+          isActive
+            ? "bg-green-500 border-green-600 animate-ping"
+            : isOver
+              ? "bg-blue-500 border-blue-600"
+              : "bg-red-400 border-red-500"
         }
       `}
     />
