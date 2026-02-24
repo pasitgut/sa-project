@@ -57,7 +57,14 @@ export default function StageOrdering({ scenario, onNext, onPrev }: Props) {
     };
     handleResize();
     window.addEventListener("resize", handleResize);
+
+    // สุ่มตำแหน่งข้อความเมื่อเริ่มต้น
+    const shuffled = [...orderingItems].sort(() => Math.random() - 0.5);
+    setAvailableItems(shuffled);
+    setMobileItems(shuffled);
+
     return () => window.removeEventListener("resize", handleResize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ====== LOCAL STATE ======
@@ -215,9 +222,10 @@ export default function StageOrdering({ scenario, onNext, onPrev }: Props) {
   };
 
   const resetGame = () => {
-    setAvailableItems(orderingItems);
+    const shuffled = [...orderingItems].sort(() => Math.random() - 0.5);
+    setAvailableItems(shuffled);
     setSelectedSlots(Array(orderingItems.length).fill(null));
-    setMobileItems(orderingItems);
+    setMobileItems(shuffled);
     setSubmitStatus("idle");
   };
 
@@ -325,15 +333,13 @@ export default function StageOrdering({ scenario, onNext, onPrev }: Props) {
             onDragOver={handleDesktopDragOver}
           >
             <div
-              className={`flex flex-col md:flex-row gap-8 transition-all duration-500 ease-in-out items-start mb-8 ${
-                allMoved ? "justify-center" : ""
-              }`}
+              className={`flex flex-col md:flex-row gap-8 transition-all duration-500 ease-in-out items-start mb-8 ${allMoved ? "justify-center" : ""
+                }`}
             >
               {/* LEFT SIDE (AVAILABLE) */}
               <div
-                className={`transition-all duration-500 ease-in-out overflow-hidden ${
-                  allMoved ? "w-0 opacity-0" : "w-full md:w-1/2"
-                }`}
+                className={`transition-all duration-500 ease-in-out overflow-hidden ${allMoved ? "w-0 opacity-0" : "w-full md:w-1/2"
+                  }`}
               >
                 <DroppableArea id="available-droppable">
                   <SortableContext
@@ -360,11 +366,10 @@ export default function StageOrdering({ scenario, onNext, onPrev }: Props) {
 
               {/* RIGHT SIDE (SLOTS) */}
               <div
-                className={`transition-all duration-500 ease-in-out ${
-                  allMoved
-                    ? "w-full md:w-3/4 mx-auto scale-[1.02] translate-y-2"
-                    : "w-full md:w-1/2"
-                }`}
+                className={`transition-all duration-500 ease-in-out ${allMoved
+                  ? "w-full md:w-3/4 mx-auto scale-[1.02] translate-y-2"
+                  : "w-full md:w-1/2"
+                  }`}
               >
                 <SortableContext
                   items={selectedItemIds}
@@ -450,11 +455,10 @@ export default function StageOrdering({ scenario, onNext, onPrev }: Props) {
             <button
               onClick={handleNextWithSave}
               disabled={isSaving}
-              className={`${
-                isSaving
-                  ? "bg-green-400 cursor-not-allowed"
-                  : "bg-green-600 hover:bg-green-700 animate-bounce"
-              } text-white px-12 py-4 text-lg md:text-xl rounded-full font-bold shadow-lg min-w-[200px]`}
+              className={`${isSaving
+                ? "bg-green-400 cursor-not-allowed"
+                : "bg-green-600 hover:bg-green-700 animate-bounce"
+                } text-white px-12 py-4 text-lg md:text-xl rounded-full font-bold shadow-lg min-w-[200px]`}
             >
               {isSaving ? "กำลังบันทึก..." : "ถัดไป"}
             </button>
@@ -494,9 +498,8 @@ function SortableItem({
       style={style}
       {...attributes}
       {...listeners}
-      className={`rounded-xl shadow-sm cursor-grab active:cursor-grabbing px-5 py-3 text-sm md:text-base flex items-center justify-center text-center touch-none ${
-        className || "bg-white border border-gray-200"
-      }`}
+      className={`rounded-xl shadow-sm cursor-grab active:cursor-grabbing px-5 py-3 text-sm md:text-base flex items-center justify-center text-center touch-none ${className || "bg-white border border-gray-200"
+        }`}
     >
       {item.text}
     </div>
@@ -514,9 +517,8 @@ function DroppableArea({
   return (
     <div
       ref={setNodeRef}
-      className={`min-h-[300px] p-2 rounded-2xl transition-colors duration-200 ${
-        isOver ? "bg-gray-200/50" : ""
-      }`}
+      className={`min-h-[300px] p-2 rounded-2xl transition-colors duration-200 ${isOver ? "bg-gray-200/50" : ""
+        }`}
     >
       {children}
     </div>
@@ -534,9 +536,8 @@ function DroppableSlot({
   return (
     <div
       ref={setNodeRef}
-      className={`h-full rounded-xl transition-all duration-200 ${
-        isOver ? "ring-4 ring-[#2D8CBA]/40 scale-[1.03]" : ""
-      }`}
+      className={`h-full rounded-xl transition-all duration-200 ${isOver ? "ring-4 ring-[#2D8CBA]/40 scale-[1.03]" : ""
+        }`}
     >
       {children}
     </div>
