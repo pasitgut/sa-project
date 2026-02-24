@@ -114,10 +114,10 @@ export async function saveSimulationResult(
   });
 
   const userRef = doc(getFirebaseDb()!, "users", uid);
-  await updateDoc(userRef, {
+  await setDoc(userRef, {
     simulationCompleted: true,
     updatedAt: serverTimestamp(),
-  });
+  }, { merge: true });
 }
 
 export async function saveSurveyResult(

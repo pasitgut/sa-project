@@ -269,14 +269,14 @@ function AdminDashboardContent({ onLogout }: { onLogout: () => void }) {
     const avgPre =
       preTestScores.length > 0
         ? (
-          preTestScores.reduce((a, b) => a + b, 0) / preTestScores.length
-        ).toFixed(1)
+            preTestScores.reduce((a, b) => a + b, 0) / preTestScores.length
+          ).toFixed(1)
         : "—";
     const avgPost =
       postTestScores.length > 0
         ? (
-          postTestScores.reduce((a, b) => a + b, 0) / postTestScores.length
-        ).toFixed(1)
+            postTestScores.reduce((a, b) => a + b, 0) / postTestScores.length
+          ).toFixed(1)
         : "—";
 
     return {
@@ -363,31 +363,31 @@ function AdminDashboardContent({ onLogout }: { onLogout: () => void }) {
     icon: React.ReactNode;
     count: number;
   }[] = [
-      {
-        key: "users",
-        label: "ผู้ใช้",
-        icon: <Users className="w-4 h-4" />,
-        count: users.length,
-      },
-      {
-        key: "exams",
-        label: "ผลสอบ",
-        icon: <ClipboardList className="w-4 h-4" />,
-        count: examResults.length,
-      },
-      {
-        key: "simulations",
-        label: "Simulation",
-        icon: <Gamepad2 className="w-4 h-4" />,
-        count: simulationResults.length,
-      },
-      {
-        key: "surveys",
-        label: "แบบประเมิน",
-        icon: <FileSpreadsheet className="w-4 h-4" />,
-        count: surveyResults.length,
-      },
-    ];
+    {
+      key: "users",
+      label: "ผู้ใช้",
+      icon: <Users className="w-4 h-4" />,
+      count: users.length,
+    },
+    {
+      key: "exams",
+      label: "ผลสอบ",
+      icon: <ClipboardList className="w-4 h-4" />,
+      count: examResults.length,
+    },
+    {
+      key: "simulations",
+      label: "Simulation",
+      icon: <Gamepad2 className="w-4 h-4" />,
+      count: simulationResults.length,
+    },
+    {
+      key: "surveys",
+      label: "แบบประเมิน",
+      icon: <FileSpreadsheet className="w-4 h-4" />,
+      count: surveyResults.length,
+    },
+  ];
 
   const exportFnMap: Record<TabKey, () => void> = {
     users: handleExportUsers,
@@ -495,10 +495,11 @@ function AdminDashboardContent({ onLogout }: { onLogout: () => void }) {
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === tab.key
-                    ? "bg-white text-[#008CC9] shadow-sm"
-                    : "text-gray-500 hover:text-gray-700"
-                    }`}
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+                    activeTab === tab.key
+                      ? "bg-white text-[#008CC9] shadow-sm"
+                      : "text-gray-500 hover:text-gray-700"
+                  }`}
                 >
                   {tab.icon}
                   <span className="hidden sm:inline">{tab.label}</span>
@@ -784,7 +785,7 @@ function ExamResultsDetailTable({
                         .join(", ");
                       const isCorrect = userAnswer
                         ? JSON.stringify([...selected].sort()) ===
-                        JSON.stringify([...q.correctAnswers].sort())
+                          JSON.stringify([...q.correctAnswers].sort())
                         : false;
 
                       return (
@@ -869,8 +870,8 @@ function SimulationResultsDetailTable({
 
         const correctDiagnosis = scenario
           ? scenario.correctDiagnosis.map(
-            (idx) => scenario.diagnosisOptions[idx],
-          )
+              (idx) => scenario.diagnosisOptions[idx],
+            )
           : [];
         const userDiagnosis: string[] = Array.isArray(r.activity1Answers)
           ? r.activity1Answers
@@ -1125,10 +1126,11 @@ function SurveyResultsDetailTable({
                           {[1, 2, 3, 4, 5].map((n) => (
                             <span
                               key={n}
-                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${confArr[qi] === n
-                                ? "bg-[#2D8CBA] text-white"
-                                : "bg-gray-100 text-gray-300"
-                                }`}
+                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                                confArr[qi] === n
+                                  ? "bg-[#2D8CBA] text-white"
+                                  : "bg-gray-100 text-gray-300"
+                              }`}
                             >
                               {n}
                             </span>
@@ -1155,10 +1157,11 @@ function SurveyResultsDetailTable({
                           {[1, 2, 3, 4, 5].map((n) => (
                             <span
                               key={n}
-                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${satArr[qi] === n
-                                ? "bg-[#E98223] text-white"
-                                : "bg-gray-100 text-gray-300"
-                                }`}
+                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                                satArr[qi] === n
+                                  ? "bg-[#E98223] text-white"
+                                  : "bg-gray-100 text-gray-300"
+                              }`}
                             >
                               {n}
                             </span>
