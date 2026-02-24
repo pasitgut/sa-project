@@ -41,6 +41,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 type TabKey = "users" | "exams" | "simulations" | "surveys";
 
@@ -405,8 +406,14 @@ function AdminDashboardContent({ onLogout }: { onLogout: () => void }) {
               href="/"
               className="flex items-center gap-2 text-[#006E90] font-bold text-xl"
             >
-              <Activity className="w-7 h-7" />
-              <span className="hidden sm:inline">Lung Sound Learn</span>
+              <Image
+                alt="logo"
+                src="/assets/logolung.png"
+                width={180}
+                height={60}
+                className="object-contain h-14 w-auto"
+                priority
+              />
             </Link>
             <div className="hidden sm:block h-6 w-px bg-gray-300" />
             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-white bg-gradient-to-r from-[#008CC9] to-[#006E90] px-3 py-1 rounded-full">

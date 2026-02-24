@@ -107,7 +107,7 @@ export const scenariosData: SimulationScenario[] = [
       },
     ],
 
-    diagnosisOptions: ["Fine Crackle", "Ronchi Crackle", "Bronchial"],
+    diagnosisOptions: ["Fine Crackle", "Rhonchi", "Bronchial"],
     correctDiagnosis: [0, 2],
 
     orderingActivity: {
