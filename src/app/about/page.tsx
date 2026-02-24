@@ -17,7 +17,7 @@ export default function AboutUs() {
         <Navbar />
 
         {/* ปรับเอา h-50 ออกเพื่อให้ความสูงยืดหยุ่นตามเนื้อหา ไม่บีบรูปในมือถือ */}
-        <div className="w-full h-30 relative z-10 bg-white/30 border-b border-white/50 py-4">
+        <div className="w-full h-20 relative z-10 bg-white/30 border-b border-white/50 py-4">
           <Image
             src={"/assets/logo.png"}
             alt="Logo Banner"

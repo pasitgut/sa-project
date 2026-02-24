@@ -148,14 +148,37 @@ const InfoPanel: React.FC<InfoPanelProps> = ({ activeSound, switchModel }) => {
             Lower lobe
           </div>
         </div>
-        <div className="text-[#004e64]">
+        {/* <div className="text-[#004e64]">
+        <button
+  onClick={switchModel}
+  className="pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform flex items-center justify-center"
+>
+  <img
+    src="/assets/standing-human-body-silhouette.png"
+    alt="Switch Model"
+    className="h-7 w-7 md:h-9 md:w-9 object-contain"
+  />
+</button>
           <button
             onClick={switchModel}
             className="hover:scale-105 transition-transform"
           >
             <User className="h-12 w-12" />
           </button>
-        </div>
+        </div> */}
+
+        <div className="text-[#004e64]">
+        <button
+  onClick={switchModel}
+  className="pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform flex items-center justify-center"
+>Change mode
+  <img
+    src="/assets/standing-human-body-silhouette.png"
+    alt="Switch Model"
+    className="h-7 w-7 md:h-9 md:w-9 object-contain"
+  />
+</button></div>
+        
       </div>
       {/* ================================================== */}
 

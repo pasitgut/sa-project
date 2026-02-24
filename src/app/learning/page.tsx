@@ -85,12 +85,23 @@ export default function LearningMediaPage() {
                 Lower lobe
               </div>
             </div>
+
             <button
+  onClick={handleSwitchModel}
+  className="pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform flex items-center justify-center"
+>Change mode
+  <img
+    src="/assets/standing-human-body-silhouette.png"
+    alt="Switch Model"
+    className="h-7 w-7 md:h-9 md:w-9 object-contain"
+  />
+</button>
+            {/* <button
               onClick={handleSwitchModel}
               className="text-[#004e64] pl-3 md:pl-5 border-l border-gray-300 hover:scale-110 transition-transform"
             >
               <User className="h-7 w-7 md:h-9 md:w-9" />
-            </button>
+            </button> */}
           </div>
 
           {/* === แถบด้านล่าง === */}
@@ -111,7 +122,7 @@ export default function LearningMediaPage() {
             {/* ขวา: Info Panel 
                           - ใน iPad (md) ใช้ flex-1 เพื่อให้ขยายพื้นที่กินส่วนที่เหลือจากเมนู
                       */}
-            <div className="flex-1 lg:w-full lg:order-3 lg:col-span-4 flex flex-col h-full lg:h-[calc(100vh-160px)] overflow-hidden lg:justify-center lg:pb-10 flex-shrink-0">
+            <div className="flex-1 lg:w-full lg:order-3 lg:col-span-4 flex flex-col h-full lg:h-[calc(100vh-160px)] overflow-hidden lg:justify-center lg:pb-10 flex-shrink-0" >
               <InfoPanel
                 activeSound={activeSound}
                 switchModel={handleSwitchModel}
