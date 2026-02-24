@@ -23,7 +23,8 @@ export default function PreTestPage() {
       const exisiting = await getExamResult(user.uid, "pretest");
 
       if (exisiting) {
-        const selectedSet = preTestSets.find((s) => s.id === exisiting.setId)!;
+        const setId = Math.random() < 0.5 ? 1 : 2;
+        const selectedSet = preTestSets.find((s) => s.id === setId)!;
         setSelectedSet(selectedSet);
         setLoading(false);
         return;

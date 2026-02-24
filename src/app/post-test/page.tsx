@@ -25,8 +25,15 @@ export default function PreTestPage() {
         router.push("/");
         return;
       }
-
-      const setId = profile?.preTestSetId;
+      // ยังไม่ได้ทำ post-test เอา pre-test มา
+      if (!profile?.postTestCompleted) {
+        const setId = profile?.preTestSetId;
+        const selectedSet = postTestSets.find((s) => s.id === setId)!;
+        setSelectedSet(selectedSet);
+        setLoading(false);
+      }
+      // ทำแล้ว ให้สุ่ม
+      const setId = Math.random() < 0.5 ? 1 : 2;
       const selectedSet = postTestSets.find((s) => s.id === setId)!;
       setSelectedSet(selectedSet);
       setLoading(false);

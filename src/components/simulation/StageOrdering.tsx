@@ -233,19 +233,31 @@ export default function StageOrdering({ scenario, onNext, onPrev }: Props) {
     setIsSaving(true);
     try {
       const result = buildResult();
+
+      if (!profile || !profile.uid) {
+        alert("ไม่พบข้อมูลผู้ใช้งาน กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
+        setIsSaving(false);
+        return;
+      }
+
       if (result) {
-        if (profile) {
-          await saveSimulationResult(profile.uid, result);
-          onNext();
-        }
+        await saveSimulationResult(profile.uid, result);
+        onNext();
       } else {
         alert(
           "ไม่สามารถบันทึกข้อมูลได้ เนื่องจากข้อมูลไม่ครบถ้วน (กรุณาทำกิจกรรมก่อนหน้าให้ครบ)",
         );
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error saving simulation result:", error);
-      alert(`เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่อีกครั้ง: ${error}`);
+      const msg = error?.message || String(error);
+      if (msg.toLowerCase().includes("offline") || msg.toLowerCase().includes("network")) {
+        alert("การเชื่อมต่ออินเทอร์เน็ตมีปัญหา กรุณาลองใหม่อีกครั้ง");
+      } else if (msg.toLowerCase().includes("permission")) {
+        alert("เซสชันหมดอายุหรือไม่มีสิทธิ์ กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
+      } else {
+        alert("เกิดข้อผิดพลาดในการบันทึกข้อมูล (" + msg + ") กรุณาลองใหม่อีกครั้ง");
+      }
     } finally {
       setIsSaving(false);
     }
