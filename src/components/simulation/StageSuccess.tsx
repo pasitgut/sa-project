@@ -35,29 +35,30 @@ export default function StageSuccess({
       {/* ส่วนรูปภาพ - ใช้ mt-auto เพื่อดันให้ลงไปชิดขอบล่างสุด */}
       <div className="relative w-full max-w-4xl flex items-end justify-center mt-auto pt-10">
         {/* ใช้ items-end เพื่อให้ฐานรูปภาพทั้งสองฝั่งเท่ากัน */}
-        <div className="flex flex-row items-end justify-center gap-2 sm:gap-6 md:gap-10 w-full">
-          <div className="w-1/2 flex justify-end">
-            <Image
-              src={scenario.images.success}
-              alt="Patient Recovered"
-              className="w-full max-w-[220px] sm:max-w-[300px] lg:max-w-[400px] h-auto object-contain object-bottom"
-              width={1000}
-              height={1000}
-              priority
-            />
-          </div>
+        <div className="flex flex-row items-end justify-center gap-2 sm:gap-6 md:gap-10 w-full overflow-hidden">
+  <div className="flex justify-end">
+    <Image
+      src={scenario.images.success}
+      alt="Patient Recovered"
+      className="w-full max-w-[300px] sm:max-w-[300px] lg:max-w-[500px] h-auto object-contain object-bottom"
+      width={1000}
+      height={1000}
+      priority
+    />
+  </div>
 
-          <div className="w-1/2 flex justify-start">
-            <Image
-              src="/assets/home-2.png"
-              alt="Nurse"
-              className="w-full max-w-[220px] sm:max-w-[300px] lg:max-w-[400px] h-auto object-contain object-bottom"
-              width={1000}
-              height={1000}
-              priority
-            />
-          </div>
-        </div>
+  {/* เอา max-w-none ออกเพื่อให้มันขยายล้นกล่องได้อิสระ */}
+  {/* <div className="w-1/2 flex justify-start">
+    <Image
+      src="/assets/home-2.png"
+      alt="Nurse"
+      className="w-[500%] max-w-[1000px] sm:max-w-[500px] lg:max-w-[600px] h-auto object-contain object-bottom"
+      width={1000}
+      height={1000}
+      priority
+    />
+  </div> */}
+</div>
       </div>
     </div>
   );

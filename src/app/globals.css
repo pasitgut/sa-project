@@ -68,3 +68,113 @@ body {
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #94a3b8; 
 }
+
+@keyframes breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 0.85;
+  }
+}
+
+.animate-breathe {
+  animation: breathe 5s ease-in-out infinite;
+}
+
+@keyframes waveText {
+  0%, 40%, 100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(-6px); /* ลอยขึ้นเบาๆ */
+  }
+}
+
+.wave-letter {
+  display: inline-block;
+  animation: waveText 4s ease-in-out infinite; /* ใช้เวลา 4 วินาทีต่อรอบ เพื่อความนุ่มนวล */
+}
+
+@keyframes playfulWave {
+  0%, 40%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  20% {
+    /* เด้งขึ้น 10px, เอียงซ้ายนิดๆ 3 องศา, และขยายตัว 10% */
+    transform: translateY(-10px) rotate(-3deg) scale(1.1);
+  }
+}
+
+.playful-letter {
+  display: inline-block;
+  animation: playfulWave 3s ease-in-out infinite;
+  transform-origin: bottom center; /* ให้จุดศูนย์กลางตอนเด้งอยู่ที่ฐานตัวอักษร */
+}
+
+@keyframes playfulWave {
+  /* ให้เวลา 0% ถึง 15% เป็นช่วงขยับ และ 15% ถึง 100% คือหยุดนิ่งพักยาวๆ */
+  0%, 15%, 100% {
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+  7.5% {
+    /* จังหวะกระโดด: เด้งขึ้นและเอียงตัวแบบรวดเร็ว */
+    transform: translateY(-8px) rotate(-4deg) scale(1.1);
+  }
+}
+
+.playful-letter {
+  display: inline-block;
+  animation: playfulWave 5s ease-in-out infinite; /* 1 รอบใช้เวลา 5 วินาที */
+  transform-origin: bottom center;
+}
+
+/* --- อนิเมชันสำหรับปอด (ขยายเข้า-ออกช้าๆ) --- */
+@keyframes lungBreathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.02; } /* ขยายขึ้นแค่ 2% ให้ดูเนียนตา */
+}
+
+/* --- อนิเมชันสำหรับของตกแต่งและคุณพยาบาล (ลอยขึ้น-ลง) --- */
+@keyframes itemFloat {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; } /* ลอยขึ้น 12px */
+}
+
+/* สร้างคลาสเรียกใช้งาน */
+.animate-lungs {
+  animation: lungBreathe 6s ease-in-out infinite;
+}
+
+.animate-float-nurse {
+  animation: itemFloat 5s ease-in-out infinite; /* ลอยช้าๆ สบายตา */
+}
+
+/* ของตกแต่ง 3 ชิ้น กำหนดความเร็วและจังหวะเริ่ม (Delay) ให้ต่างกัน */
+.animate-float-1 {
+  animation: itemFloat 4s ease-in-out infinite;
+}
+.animate-float-2 {
+  animation: itemFloat 4.5s ease-in-out infinite 1s; 
+}
+.animate-float-3 {
+  animation: itemFloat 3.5s ease-in-out infinite 0.5s;
+}
+
+@keyframes lungBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); } /* ขยาย 2% */
+}
+
+@keyframes itemFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); } /* ลอยขึ้น 15px */
+}
+
+.animate-lungs { animation: lungBreathe 5s ease-in-out infinite; }
+.animate-float-nurse { animation: itemFloat 6s ease-in-out infinite; }
+.animate-float-1 { animation: itemFloat 4s ease-in-out infinite; }
+.animate-float-2 { animation: itemFloat 4.5s ease-in-out infinite 1s; }
+.animate-float-3 { animation: itemFloat 3.5s ease-in-out infinite 0.5s; }
