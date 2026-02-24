@@ -31,6 +31,7 @@ export default function PreTestPage() {
         const selectedSet = postTestSets.find((s) => s.id === setId)!;
         setSelectedSet(selectedSet);
         setLoading(false);
+        return;
       }
       // ทำแล้ว ให้สุ่ม
       const setId = Math.random() < 0.5 ? 1 : 2;

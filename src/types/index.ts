@@ -60,6 +60,7 @@ export interface LungSound {
 export interface SimulationScenario {
   id: string;
   title: string;
+  des: string;
   description: string;
   question: string;
   images: {

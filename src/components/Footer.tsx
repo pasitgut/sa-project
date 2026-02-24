@@ -3,7 +3,7 @@ export default function Footer({ isSimple = false }) {
 
   return (
     <footer className="bg-white border-t border-blue-100 mt-3 relative z-10">
-      <div className="container mx-auto px-6 lg:px-12 py-4">
+      <div className="container mx-auto px-6 lg:px-6 py-2">
         {/* จัด Layout: มือถือให้อยู่ตรงกลาง (items-center) คอมพิวเตอร์ให้แยกซ้ายขวา (md:flex-row md:justify-between) */}
         <div 
           className={`flex flex-col gap-6 ${

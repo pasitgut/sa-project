@@ -143,7 +143,7 @@ export default function LungSoundLanding() {
       <div>
         <h3 className="font-semibold text-gray-800">Simulation</h3>
         <p className="text-sm text-gray-600 leading-relaxed mt-1">
-          จำลองการฟังเสียงปอดเสมือนจริงผ่าน Stethoscope ฝึกวิเคราะห์เสียง และเรียงลำดับความสำคัญทางการพยาบาล
+          สามารถเลือกสถานการณ์ได้ 3 สถานการณ์ โดยแต่ละสถานการณ์จะจำลองการฟังเสียงปอดเสมือนจริงผ่านการลาก stethoscope ฝึกวิเคราะห์เสียง และเรียงลำดับความสำคัญทางการพยาบาล
         </p>
       </div>
     </div>

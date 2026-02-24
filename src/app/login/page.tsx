@@ -140,15 +140,67 @@ export default function LoginPage() {
             </div>
 
             {/* Content Modal (รอเนื้อหาจริงมาใส่ตรงนี้) */}
-            <div className="px-6 py-4 overflow-y-auto flex-grow text-sm text-gray-600 space-y-4">
-              <p>กรุณาอ่านและทำความเข้าใจเงื่อนไขการใช้งานก่อนเข้าสู่ระบบแอปพลิเคชัน Lung Sound Learn</p>
-              
-              <div className="bg-blue-50 p-4 rounded-lg text-[#008CC9] border border-blue-100">
-                <p className="font-semibold text-center">[ พื้นที่สำหรับใส่เนื้อหาเงื่อนไขการใช้งานและนโยบายความเป็นส่วนตัว ]</p>
-              </div>
-              
-              <p>เนื้อหาจำลอง: ข้อมูลการใช้งานของท่านจะถูกจัดเก็บเพื่อนำไปใช้ในการวิเคราะห์และปรับปรุงประสิทธิภาพของสื่อการสอนเท่านั้น การเข้าสู่ระบบถือว่าท่านยินยอมให้เราเก็บรวบรวมข้อมูลดังกล่าว...</p>
-            </div>
+
+            <div className="px-6 py-4 overflow-y-auto flex-grow text-sm text-gray-700 space-y-6">
+  
+  <p className="text-center font-medium">
+    กรุณาอ่านและทำความเข้าใจเงื่อนไขการใช้งานก่อนเข้าสู่ระบบแอปพลิเคชัน Lung Sound Learn
+  </p>
+  
+  <div className="bg-blue-50 p-6 rounded-xl text-[#008CC9] border border-blue-100 shadow-sm leading-relaxed">
+    <h3 className="font-bold text-center text-base mb-3 pb-3 border-b border-blue-200">
+      เงื่อนไขการขออนุญาตเก็บรวบรวมและใช้ข้อมูลส่วนบุคคล (Consent)
+    </h3>
+    
+    <p className="mb-5 text-center text-sm">
+      ก่อนเข้าใช้งานเว็บไซต์นี้ กรุณาอ่านรายละเอียดดังต่อไปนี้อย่างละเอียด
+    </p>
+    
+    <div className="space-y-5 text-left text-sm">
+      {/* ข้อ 1 */}
+      <div>
+        <p className="font-semibold">1. วัตถุประสงค์ในการเก็บข้อมูล</p>
+        <p className="ml-4 mt-1">
+          เว็บไซต์นี้มีความจำเป็นต้องเก็บรวบรวมข้อมูลบางส่วนของผู้ใช้งาน เพื่อวัตถุประสงค์ดังต่อไปนี้:
+        </p>
+        <ul className="list-disc ml-10 mt-2 space-y-1.5">
+          <li>เพื่อพัฒนา Web game ซึ่งจะส่งเสริมให้นักศึกษาพยาบาลมีความรู้ ความเข้าใจ และมีความสามารถในการจำแนกเสียงปอดที่ผิดปกติได้อย่างถูกต้อง แม่นยำ</li>
+          <li>เพื่อเปรียบเทียบระดับความรู้และระดับความมั่นใจในการประเมิน lung sounds ของนักศึกษาพยาบาลก่อน และหลังการใช้ Lung sounds Tutor</li>
+          <li>เพื่อประเมินระดับความพึงพอใจของนักศึกษาพยาบาลต่อการใช้ Lung sounds Tutor</li>
+        </ul>
+      </div>
+
+      {/* ข้อ 2 */}
+      <div>
+        <p className="font-semibold">2. ประเภทของข้อมูลที่เก็บรวบรวม</p>
+        <p className="ml-4 mt-1">
+          เว็บไซต์อาจมีการเก็บข้อมูลทั่วไป ได้แก่ ชื่อ–นามสกุล ชั้นปี และอีเมล
+        </p>
+      </div>
+
+      {/* ข้อ 3 */}
+      <div>
+        <p className="font-semibold">3. การเก็บรักษาและความปลอดภัยของข้อมูล</p>
+        <p className="ml-4 mt-1">
+          ข้อมูลของท่านจะถูกเก็บรักษาอย่างเหมาะสม และมีมาตรการป้องกันการเข้าถึงโดยไม่ได้รับอนุญาต ทั้งนี้จะเก็บข้อมูลไว้เท่าที่จำเป็นตามวัตถุประสงค์ที่กำหนด
+        </p>
+      </div>
+
+      {/* ข้อ 4 */}
+      <div>
+        <p className="font-semibold">4. การให้ความยินยอม</p>
+        <p className="ml-4 mt-1">
+          เมื่อท่านกดปุ่ม “ยอมรับ” หรือเข้าใช้งานเว็บไซต์ ถือว่าท่านได้อ่าน ทำความเข้าใจ และให้ความยินยอมในการเก็บรวบรวม และใช้ข้อมูลตามเงื่อนไขที่ระบุไว้ข้างต้น
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <p className="text-gray-500 text-xs text-center">
+    * ข้อมูลการใช้งานของท่านจะถูกจัดเก็บเพื่อนำไปใช้ในการวิเคราะห์และปรับปรุงประสิทธิภาพของสื่อการสอนเท่านั้น การเข้าสู่ระบบถือว่าท่านยินยอมให้เราเก็บรวบรวมข้อมูลดังกล่าว
+  </p>
+
+</div>
 
             {/* Footer Modal */}
             <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3 bg-gray-50">

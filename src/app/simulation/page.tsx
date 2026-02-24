@@ -59,7 +59,7 @@ export default function SimulationPage() {
               </h1>
 
               <p className="text-gray-700 text-base md:text-lg leading-relaxed md:leading-loose text-center md:text-left px-2 md:px-0">
-                {currentItem.description}
+                {currentItem.des}
               </p>
 
               <div className="pt-2 md:pt-4 w-full md:w-auto px-4 md:px-0">
