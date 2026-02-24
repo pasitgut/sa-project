@@ -30,6 +30,7 @@ import { useEffect, useMemo, useState } from "react";
 interface Props {
   scenario: SimulationScenario;
   onNext: () => void;
+  onPrev: () => void;
 }
 
 type OrderingItem = {
@@ -38,7 +39,7 @@ type OrderingItem = {
   correctPosition: number;
 };
 
-export default function StageOrdering({ scenario, onNext }: Props) {
+export default function StageOrdering({ scenario, onNext, onPrev }: Props) {
   const orderingItems = scenario.orderingActivity.items;
 
   // ====== ZUSTAND ======
@@ -250,7 +251,7 @@ export default function StageOrdering({ scenario, onNext }: Props) {
     .filter(Boolean) as string[];
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 flex flex-col items-center w-full">
+    <div className=" mx-auto px-4 py-8 flex flex-col items-center w-full">
       {/* MAIN GAME AREA - ขยายเต็มพื้นที่ */}
       <div className="w-full bg-[#F4F4F4] border-4 border-[#2D8CBA] rounded-[32px] p-6 lg:p-10 shadow-lg flex flex-col">
         {/* Header */}
@@ -422,7 +423,13 @@ export default function StageOrdering({ scenario, onNext }: Props) {
         )}
 
         {/* ================= BUTTONS AREA ================= */}
-        <div className="w-full flex justify-center pt-8 border-t-2 border-gray-200 mt-auto">
+        <div className="w-full flex justify-center pt-8 border-t-2 border-gray-200 mt-auto gap-2">
+          <button
+            onClick={onPrev}
+            className="bg-gray-500 text-white px-12 py-4 text-lg md:text-xl rounded-full font-bold shadow-lg hover:bg-gray-600 transition-all transform hover:scale-105"
+          >
+            ย้อนกลับ
+          </button>
           {submitStatus === "idle" && (
             <button
               onClick={checkOrder}

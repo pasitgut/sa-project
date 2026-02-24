@@ -30,6 +30,32 @@ export default function StageDiagnosis({ scenario, onNext }: Props) {
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  useEffect(() => {
+    const unlockAudio = () => {
+      if (audioRef.current) {
+        audioRef.current.src =
+          "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        const p = audioRef.current.play();
+        if (p !== undefined) {
+          p.then(() => {
+            if (audioRef.current) {
+              audioRef.current.pause();
+              audioRef.current.currentTime = 0;
+            }
+          }).catch(() => {});
+        }
+        document.removeEventListener("touchstart", unlockAudio);
+        document.removeEventListener("click", unlockAudio);
+      }
+    };
+    document.addEventListener("touchstart", unlockAudio);
+    document.addEventListener("click", unlockAudio);
+    return () => {
+      document.removeEventListener("touchstart", unlockAudio);
+      document.removeEventListener("click", unlockAudio);
+    };
+  }, []);
+
   /* ------------------- Drag Logic ------------------- */
 
   const handleDragOver = (event: DragOverEvent) => {
@@ -43,7 +69,12 @@ export default function StageDiagnosis({ scenario, onNext }: Props) {
       if (audioRef.current) {
         audioRef.current.src = zone.audioUrl;
         audioRef.current.currentTime = 0;
-        audioRef.current.play();
+        const playPromise = audioRef.current.play();
+        if (playPromise !== undefined) {
+          playPromise.catch((error) => {
+            console.warn("Audio play blocked:", error);
+          });
+        }
       }
       setActiveZone(zoneId);
     }
@@ -210,7 +241,7 @@ function DraggableStethoscope() {
       style={style}
       {...listeners}
       {...attributes}
-      className="cursor-grab active:cursor-grabbing"
+      className="cursor-grab active:cursor-grabbing touch-none"
     >
       <Image
         alt="Stethoscope"
@@ -248,11 +279,12 @@ function DroppableZone({
         w-4 h-4
         rounded-full border shadow
         transition-all duration-150
-        ${isActive
-          ? "bg-green-500 border-green-600 animate-ping"
-          : isOver
-            ? "bg-blue-500 border-blue-600"
-            : "bg-red-400 border-red-500"
+        ${
+          isActive
+            ? "bg-green-500 border-green-600 animate-ping"
+            : isOver
+              ? "bg-blue-500 border-blue-600"
+              : "bg-red-400 border-red-500"
         }
       `}
     />

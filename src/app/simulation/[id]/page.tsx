@@ -55,7 +55,7 @@ export default function SimulationPage() {
           )}
 
           {stage === 2 && (
-            <StageOrdering scenario={scenario} onNext={() => setStage(3)} />
+            <StageOrdering scenario={scenario} onNext={() => setStage(3)} onPrev={() => setStage(1)} />
           )}
 
           {stage === 3 && <StageSuccess scenario={scenario} />}
