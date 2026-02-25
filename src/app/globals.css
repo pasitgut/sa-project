@@ -145,7 +145,7 @@ body {
 
 /* สร้างคลาสเรียกใช้งาน */
 .animate-lungs {
-  animation: lungBreathe 6s ease-in-out infinite;
+  animation: lungBreathe 2s ease-in-out infinite;
 }
 
 .animate-float-nurse {

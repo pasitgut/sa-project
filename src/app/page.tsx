@@ -283,7 +283,7 @@ export default function LungSoundLanding() {
     </div>
 
     {/* 4. ไอคอนตกแต่ง 3 */}
-    <div className="absolute z-20 w-[20%] sm:w-[25%] right-[55%] bottom-[0%] lg:right-[75%] lg:-bottom-[12%]">
+    <div className="absolute z-20 w-[20%] sm:w-[25%] right-[55%] bottom-[0%] lg:right-[75%] lg:-bottom-[15%]">
       <div className="w-full animate-float-3">
         <Image
           src={"/assets/l.png"}
@@ -296,7 +296,7 @@ export default function LungSoundLanding() {
     </div>
 
     {/* 5. คุณพยาบาล (แยก translate-x ของ Tailwind ออกจากอนิเมชัน) */}
-    <div className="absolute z-10 w-[150%] sm:w-[190%] lg:w-[230%] max-w-none -bottom-40 sm:-bottom-48 lg:-bottom-105 -right-4 sm:-right-30 lg:-right-35 translate-x-60 sm:translate-x-80 lg:translate-x-100">
+    <div className="absolute z-10 w-[80%] sm:w-[80%] lg:w-[100%] max-w-none -bottom-18 sm:-bottom-40 lg:-bottom-50 right-40 sm:-right-40 lg:right-10 translate-x-50 sm:translate-x-50 lg:translate-x-50">
       <div className="w-full">
         <Image
           src={"/assets/home-2.png"}
