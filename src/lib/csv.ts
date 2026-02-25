@@ -89,7 +89,7 @@ export function formatUsersForCSV(users: Record<string, any>[]) {
         "Simulation เสร็จ": u.simulationCompleted ? "ใช่" : "ไม่",
         "Post-test เสร็จ": u.postTestCompleted ? "ใช่" : "ไม่",
         "Post-test คะแนน": u.postTestScore ?? "",
-        "Survey เสร็จ": u.serveyCompleted ? "ใช่" : "ไม่",
+        "Survey เสร็จ": u.surveyCompleted ? "ใช่" : "ไม่",
         "Certificate Unlocked": u.certificateUnlocked ? "ใช่" : "ไม่",
         สร้างเมื่อ: formatTimestamp(u.createdAt),
         อัปเดตเมื่อ: formatTimestamp(u.updatedAt),
