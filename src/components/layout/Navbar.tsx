@@ -61,7 +61,7 @@ const Navbar = () => {
         </Link>
         {!profile?.surveyCompleted && profile?.postTestCompleted && (
           <Link href="/survey" className="hover:underline hover:font-bold">
-            Servey
+            Survey
           </Link>
         )}
         <Link href="/about" className="hover:underline hover:font-bold">
@@ -122,8 +122,8 @@ const Navbar = () => {
             Home
           </Link>
           {!profile?.surveyCompleted && profile?.postTestCompleted && (
-            <Link href="/servey" className="hover:underline">
-              Servey
+            <Link href="/survey" className="hover:underline">
+              Survey
             </Link>
           )}
           <Link href="/about" onClick={() => setMobileOpen(false)}>
