@@ -49,7 +49,7 @@ export default function SimulationPage() {
       >
         <Navbar />
 
-        <div className="flex-1 overflow-y-auto container mx-auto px-4 lg:px-20 content-center">
+        <div className="flex-1 overflow-y-auto container mx-auto mt-25 px-4 lg:px-20 content-center">
           {stage === 1 && (
             <StageDiagnosis scenario={scenario} onNext={() => setStage(2)} />
           )}

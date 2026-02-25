@@ -182,7 +182,7 @@ export default function SurveyPage() {
         className="min-h-screen w-full bg-cover bg-center bg-no-repeat bg-fixed py-12 px-4"
         style={{ backgroundImage: "url('/assets/background.png')" }}
       >
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-4xl mx-auto mt-15">
           {/* เพิ่มสีพื้นหลังขาวโปร่งแสง หรือใส่ Card ครอบเพื่อให้ข้อความอ่านง่ายขึ้นบนพื้นหลัง */}
           <div className="bg-white/95 backdrop-blur-sm shadow-2xl p-8 md:p-12 rounded">
             <h1 className="text-3xl font-bold text-[#2D8CBA] text-center mb-2">

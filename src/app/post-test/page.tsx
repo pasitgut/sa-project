@@ -100,7 +100,7 @@ export default function PreTestPage() {
           />
         ) : (
           <main className="max-w-4xl mx-auto px-4 pt-4">
-            <div className="relative text-center mb-10">
+            <div className="relative text-center mb-10 mt-20">
               <h1 className="text-4xl font-bold text-[#1E74BC]">Post-Test</h1>
             </div>
 

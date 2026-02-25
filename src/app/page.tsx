@@ -31,7 +31,7 @@ export default function LungSoundLanding() {
       >
         <div className="absolute inset-0 pointer-events-none opacity-10"></div>
         <Navbar />
-        <main className="container mx-auto flex flex-col flex-1 px-6 lg:px-12 py-10  relative z-10">
+        <main className="container mx-auto flex flex-col flex-1 px-6 lg:px-12 py-10 mt-15 relative z-10">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-12">
             <div className="lg:w-1/2 space-y-8 text-center lg:text-left">
               {/* Header Section */}

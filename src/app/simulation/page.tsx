@@ -51,7 +51,7 @@ export default function SimulationPage() {
           <Navbar />
 
           {/* Main Content */}
-          <div className="flex-1 flex flex-col md:flex-row items-center justify-center px-6 md:px-10 lg:px-16 gap-10 md:gap-16 py-12 w-full mx-auto">
+          <div className="flex-1 flex flex-col md:flex-row mt-15 items-center justify-center px-6 md:px-10 lg:px-16 gap-10 md:gap-16 py-12 w-full mx-auto">
             {/* Left Column: Text (บนมือถือจะอยู่ด้านล่าง / บน Desktop อยู่ซ้าย) */}
             <div className="order-2 md:order-1 flex-[0.9] space-y-6 md:space-y-8 w-full max-w-3xl *:flex flex-col items-center md:items-start text-center md:text-left">
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-[#2D8CBA] leading-tight">

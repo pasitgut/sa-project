@@ -46,7 +46,7 @@ export default function LearningMediaPage() {
         {/* Main Content Container 
             -> เพิ่ม px-4 สำหรับมือถือ, md:px-12 สำหรับ iPad เพื่อเว้นขอบซ้ายขวา, lg:px-8 สำหรับ Desktop
         */}
-        <div className="relative z-10 w-full flex-1 flex flex-col overflow-hidden mx-auto px-4 md:px-12 lg:px-8 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start lg:mt-8">
+        <div className="relative z-10 w-full flex-1 flex flex-col overflow-hidden mx-auto px-4 md:px-12 lg:px-8 lg:grid lg:grid-cols-12 lg:gap-8 mt-15 lg:items-start lg:mt-25">
           {/* === [Mobile/iPad Only] Header === */}
           <div className="lg:hidden flex justify-center items-center pt-4 pb-1 z-20 flex-shrink-0">
             <h1 className="text-xl md:text-2xl font-bold text-[#2D8CBA] flex items-center gap-2">

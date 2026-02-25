@@ -73,7 +73,7 @@ export default function PreTestPage() {
     return (
       <ProtectedRoute>
         <Navbar />
-        <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="flex items-center justify-center min-h-[60vh] mt-15">
           <div className="animate-spin w-12 h-12 border-4 border-primary border-t-transparent rounded-full" />
         </div>
       </ProtectedRoute>
@@ -96,7 +96,7 @@ export default function PreTestPage() {
           />
         ) : (
           <main className="max-w-4xl mx-auto px-4 pt-4">
-            <div className="relative text-center mb-10">
+            <div className="relative text-center mb-10 mt-20">
               <h1 className="text-4xl font-bold text-[#1E74BC]">Pre-test</h1>
             </div>
 
