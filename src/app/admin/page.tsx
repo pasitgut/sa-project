@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { signInWithEmailAndPassword, signOut as firebaseSignOut } from "firebase/auth";
+import { getFirebaseAuth } from "@/lib/firebase/firebase";
 import {
   getAllUsers,
   getAllExamResults,
@@ -45,41 +47,19 @@ import Image from "next/image";
 
 type TabKey = "users" | "exams" | "simulations" | "surveys";
 
-const ADMIN_USERNAME = process.env.NEXT_PUBLIC_ADMIN_USERNAME ?? "admin";
-const ADMIN_PASSWORD =
-  process.env.NEXT_PUBLIC_ADMIN_PASSWORD ?? "lungsound2025";
-const SESSION_KEY = "admin_authenticated";
+const ADMIN_USERNAME = process.env.NEXT_PUBLIC_ADMIN_USERNAME ?? "admin@lungsoundstutor.com";
 
 export default function AdminDashboard() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [checkingSession, setCheckingSession] = useState(true);
+  const { user, loading: authLoading } = useAuth();
 
-  useEffect(() => {
-    const stored = sessionStorage.getItem(SESSION_KEY);
-    if (stored === "true") {
-      setIsAuthenticated(true);
+  const handleLogout = useCallback(async () => {
+    const auth = getFirebaseAuth();
+    if (auth) {
+      await firebaseSignOut(auth);
     }
-    setCheckingSession(false);
   }, []);
 
-  const handleLogin = useCallback(
-    (username: string, password: string): boolean => {
-      if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
-        sessionStorage.setItem(SESSION_KEY, "true");
-        setIsAuthenticated(true);
-        return true;
-      }
-      return false;
-    },
-    [],
-  );
-
-  const handleLogout = useCallback(() => {
-    sessionStorage.removeItem(SESSION_KEY);
-    setIsAuthenticated(false);
-  }, []);
-
-  if (checkingSession) {
+  if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50">
         <Loader2 className="w-10 h-10 text-[#008CC9] animate-spin" />
@@ -87,35 +67,41 @@ export default function AdminDashboard() {
     );
   }
 
-  if (!isAuthenticated) {
-    return <AdminLoginForm onLogin={handleLogin} />;
+  const isAdmin = user?.email === ADMIN_USERNAME;
+
+  if (!isAdmin) {
+    return <AdminLoginForm />;
   }
 
   return <AdminDashboardContent onLogout={handleLogout} />;
 }
 
 /* ========== Admin Login Form ========== */
-function AdminLoginForm({
-  onLogin,
-}: {
-  onLogin: (u: string, p: string) => boolean;
-}) {
+function AdminLoginForm() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     if (!username.trim() || !password.trim()) {
-      setError("กรุณากรอก Username และ Password");
+      setError("กรุณากรอก Email และ Password");
       return;
     }
-    const success = onLogin(username.trim(), password.trim());
-    if (!success) {
-      setError("Username หรือ Password ไม่ถูกต้อง");
+    setIsLoading(true);
+    try {
+      const auth = getFirebaseAuth();
+      if (!auth) throw new Error("Firebase auth not configured");
+      await signInWithEmailAndPassword(auth, username.trim(), password.trim());
+    } catch (err) {
+      console.error(err);
+      setError("Email หรือ Password ไม่ถูกต้อง หรือไม่มีสิทธิ์เข้าถึง");
       setPassword("");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -138,14 +124,14 @@ function AdminLoginForm({
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Username
+                Email
               </label>
               <input
-                type="text"
+                type="email"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="w-full px-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#008CC9]/30 focus:border-[#008CC9] transition-all text-sm"
-                placeholder="กรอก username"
+                placeholder="กรอกอีเมลผู้ดูแลระบบ"
                 autoFocus
               />
             </div>
@@ -183,9 +169,10 @@ function AdminLoginForm({
 
             <button
               type="submit"
-              className="w-full py-2.5 bg-gradient-to-r from-[#008CC9] to-[#006E90] text-white font-medium rounded-xl hover:shadow-lg hover:shadow-blue-200 transition-all text-sm"
+              disabled={isLoading}
+              className="w-full py-2.5 bg-gradient-to-r from-[#008CC9] to-[#006E90] text-white font-medium rounded-xl hover:shadow-lg hover:shadow-blue-200 transition-all text-sm disabled:opacity-50"
             >
-              เข้าสู่ระบบ
+              {isLoading ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
             </button>
           </form>
         </div>
@@ -269,14 +256,14 @@ function AdminDashboardContent({ onLogout }: { onLogout: () => void }) {
     const avgPre =
       preTestScores.length > 0
         ? (
-            preTestScores.reduce((a, b) => a + b, 0) / preTestScores.length
-          ).toFixed(1)
+          preTestScores.reduce((a, b) => a + b, 0) / preTestScores.length
+        ).toFixed(1)
         : "—";
     const avgPost =
       postTestScores.length > 0
         ? (
-            postTestScores.reduce((a, b) => a + b, 0) / postTestScores.length
-          ).toFixed(1)
+          postTestScores.reduce((a, b) => a + b, 0) / postTestScores.length
+        ).toFixed(1)
         : "—";
 
     return {
@@ -363,31 +350,31 @@ function AdminDashboardContent({ onLogout }: { onLogout: () => void }) {
     icon: React.ReactNode;
     count: number;
   }[] = [
-    {
-      key: "users",
-      label: "ผู้ใช้",
-      icon: <Users className="w-4 h-4" />,
-      count: users.length,
-    },
-    {
-      key: "exams",
-      label: "ผลสอบ",
-      icon: <ClipboardList className="w-4 h-4" />,
-      count: examResults.length,
-    },
-    {
-      key: "simulations",
-      label: "Simulation",
-      icon: <Gamepad2 className="w-4 h-4" />,
-      count: simulationResults.length,
-    },
-    {
-      key: "surveys",
-      label: "แบบประเมิน",
-      icon: <FileSpreadsheet className="w-4 h-4" />,
-      count: surveyResults.length,
-    },
-  ];
+      {
+        key: "users",
+        label: "ผู้ใช้",
+        icon: <Users className="w-4 h-4" />,
+        count: users.length,
+      },
+      {
+        key: "exams",
+        label: "ผลสอบ",
+        icon: <ClipboardList className="w-4 h-4" />,
+        count: examResults.length,
+      },
+      {
+        key: "simulations",
+        label: "Simulation",
+        icon: <Gamepad2 className="w-4 h-4" />,
+        count: simulationResults.length,
+      },
+      {
+        key: "surveys",
+        label: "แบบประเมิน",
+        icon: <FileSpreadsheet className="w-4 h-4" />,
+        count: surveyResults.length,
+      },
+    ];
 
   const exportFnMap: Record<TabKey, () => void> = {
     users: handleExportUsers,
@@ -495,11 +482,10 @@ function AdminDashboardContent({ onLogout }: { onLogout: () => void }) {
                 <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
-                    activeTab === tab.key
+                  className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${activeTab === tab.key
                       ? "bg-white text-[#008CC9] shadow-sm"
                       : "text-gray-500 hover:text-gray-700"
-                  }`}
+                    }`}
                 >
                   {tab.icon}
                   <span className="hidden sm:inline">{tab.label}</span>
@@ -785,7 +771,7 @@ function ExamResultsDetailTable({
                         .join(", ");
                       const isCorrect = userAnswer
                         ? JSON.stringify([...selected].sort()) ===
-                          JSON.stringify([...q.correctAnswers].sort())
+                        JSON.stringify([...q.correctAnswers].sort())
                         : false;
 
                       return (
@@ -870,8 +856,8 @@ function SimulationResultsDetailTable({
 
         const correctDiagnosis = scenario
           ? scenario.correctDiagnosis.map(
-              (idx) => scenario.diagnosisOptions[idx],
-            )
+            (idx) => scenario.diagnosisOptions[idx],
+          )
           : [];
         const userDiagnosis: string[] = Array.isArray(r.activity1Answers)
           ? r.activity1Answers
@@ -1126,11 +1112,10 @@ function SurveyResultsDetailTable({
                           {[1, 2, 3, 4, 5].map((n) => (
                             <span
                               key={n}
-                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                                confArr[qi] === n
+                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${confArr[qi] === n
                                   ? "bg-[#2D8CBA] text-white"
                                   : "bg-gray-100 text-gray-300"
-                              }`}
+                                }`}
                             >
                               {n}
                             </span>
@@ -1157,11 +1142,10 @@ function SurveyResultsDetailTable({
                           {[1, 2, 3, 4, 5].map((n) => (
                             <span
                               key={n}
-                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
-                                satArr[qi] === n
+                              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${satArr[qi] === n
                                   ? "bg-[#E98223] text-white"
                                   : "bg-gray-100 text-gray-300"
-                              }`}
+                                }`}
                             >
                               {n}
                             </span>

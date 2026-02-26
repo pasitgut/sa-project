@@ -19,7 +19,7 @@ export default function PreTestPage() {
   const [selectedSet, setSelectedSet] = useState<ExamSet | null>(null);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    if (!user && !profile) return;
+    if (!user || !profile || selectedSet) return;
     const init = async () => {
       if (!profile?.simulationCompleted) {
         router.push("/");
@@ -28,19 +28,19 @@ export default function PreTestPage() {
       // ยังไม่ได้ทำ post-test เอา pre-test มา
       if (!profile?.postTestCompleted) {
         const setId = profile?.preTestSetId;
-        const selectedSet = postTestSets.find((s) => s.id === setId)!;
-        setSelectedSet(selectedSet);
+        const set = postTestSets.find((s) => s.id === setId)!;
+        setSelectedSet(set);
         setLoading(false);
         return;
       }
       // ทำแล้ว ให้สุ่ม
       const setId = Math.random() < 0.5 ? 1 : 2;
-      const selectedSet = postTestSets.find((s) => s.id === setId)!;
-      setSelectedSet(selectedSet);
+      const set = postTestSets.find((s) => s.id === setId)!;
+      setSelectedSet(set);
       setLoading(false);
     };
     init();
-  }, [user, profile]);
+  }, [user, profile, selectedSet, router]);
 
   const {
     questions,

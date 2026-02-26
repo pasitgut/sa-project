@@ -1,0 +1,49 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ฟังก์ชันตรวจสอบการล็อกอินทั่วไป
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // ฟังก์ชันตรวจสอบว่าเป็นเจ้าของข้อมูลหรือไม่ (ใช้ uid เปรียบเทียบกับ document ID)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // ฟังก์ชันตรวจสอบว่าเป็น Admin หรือไม่ 
+    // ตรวจสอบกับอีเมลผู้ดูแลระบบ (เช่น admin@lungsoundstutor.com)
+    function isAdmin() {
+      return isAuthenticated() && request.auth.token.email == 'admin@lungsoundstutor.com';
+    }
+
+    // 1. คอลเล็กชัน users
+    match /users/{userId} {
+      // ผู้ใช้สามารถอ่านและเขียนข้อมูลตัวเองได้เท่านั้น, Admin อ่านได้ทั้งหมด
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId);
+    }
+
+    // 2. คอลเล็กชัน examResults
+    match /examResults/{docId} {
+      // รูปแบบ docId คือ {uid}_pretest หรือ {uid}_posttest
+      // ตรวจสอบหลักจากค่าเริ่มต้นของ docId ว่าตรงกับ uid ของผู้ล็อกอินหรือไม่
+      allow read: if (isAuthenticated() && docId.matches('^' + request.auth.uid + '_.*')) || isAdmin();
+      allow write: if isAuthenticated() && docId.matches('^' + request.auth.uid + '_.*');
+    }
+
+    // 3. คอลเล็กชัน simulationResults
+    match /simulationResults/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId);
+    }
+
+    // 4. คอลเล็กชัน serveyResults (สังเกตตามการสะกดในโค้ดคือ 'serveyResults')
+    match /serveyResults/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId);
+    }
+  }
+}

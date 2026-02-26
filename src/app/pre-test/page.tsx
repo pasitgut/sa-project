@@ -18,25 +18,25 @@ export default function PreTestPage() {
   const [alreadyDone, setAlreadyDone] = useState(false);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
-    if (!user) return;
+    if (!user || selectedSet) return;
     const init = async () => {
       const exisiting = await getExamResult(user.uid, "pretest");
 
       if (exisiting) {
         const setId = Math.random() < 0.5 ? 1 : 2;
-        const selectedSet = preTestSets.find((s) => s.id === setId)!;
-        setSelectedSet(selectedSet);
+        const set = preTestSets.find((s) => s.id === setId)!;
+        setSelectedSet(set);
         setLoading(false);
         return;
       }
 
       const setId = Math.random() < 0.5 ? 1 : 2;
-      const selectedSet = preTestSets.find((s) => s.id === setId)!;
-      setSelectedSet(selectedSet);
+      const set = preTestSets.find((s) => s.id === setId)!;
+      setSelectedSet(set);
       setLoading(false);
     };
     init();
-  }, [user]);
+  }, [user, selectedSet]);
 
   const {
     questions,
