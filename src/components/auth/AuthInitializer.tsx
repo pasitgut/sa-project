@@ -22,6 +22,7 @@ export default function AuthInitializer({
           console.log("Have loggined");
           setUser(firebaseUser);
           const profile = await getUserProfile(firebaseUser.uid);
+          console.log("Profile: ", profile);
           setProfile(profile);
         } else {
           console.log("Have not loggined");

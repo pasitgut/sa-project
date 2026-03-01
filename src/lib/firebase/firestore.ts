@@ -49,7 +49,7 @@ export async function createUserProfile(
 
 export async function updateUserYear(uid: string, year: number): Promise<void> {
   const docRef = doc(getFirebaseDb()!, "users", uid);
-  await updateDoc(docRef, { year, updatedAt: serverTimestamp() });
+  await setDoc(docRef, { year, updatedAt: serverTimestamp() }, { merge: true });
 }
 
 export async function saveExamResult(
@@ -70,12 +70,16 @@ export async function saveExamResult(
 
   const userRef = doc(getFirebaseDb()!, "users", uid);
   if (type === "pretest") {
-    await updateDoc(userRef, {
-      preTestCompleted: true,
-      preTestSetId: result.setId,
-      preTestScore: result.score,
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(
+      userRef,
+      {
+        preTestCompleted: true,
+        preTestSetId: result.setId,
+        preTestScore: result.score,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: true },
+    );
   } else {
     await updateDoc(userRef, {
       postTestCompleted: true,
@@ -114,10 +118,14 @@ export async function saveSimulationResult(
   });
 
   const userRef = doc(getFirebaseDb()!, "users", uid);
-  await setDoc(userRef, {
-    simulationCompleted: true,
-    updatedAt: serverTimestamp(),
-  }, { merge: true });
+  await setDoc(
+    userRef,
+    {
+      simulationCompleted: true,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true },
+  );
 }
 
 export async function saveSurveyResult(
@@ -140,12 +148,18 @@ export async function saveSurveyResult(
   });
 
   const userRef = doc(getFirebaseDb()!, "users", uid);
-  await updateDoc(userRef, {
-    surveyCompleted: true,
-    certificateUnlocked: true,
-    certificatedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
+  await setDoc(
+    userRef,
+    {
+      surveyCompleted: true,
+      certificateUnlocked: true,
+      certificatedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    },
+    {
+      merge: true,
+    },
+  );
 }
 
 // ===== Admin: Fetch All Data =====
