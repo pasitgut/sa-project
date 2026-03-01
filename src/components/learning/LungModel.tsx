@@ -132,5 +132,5 @@ function FitOnModelChange({ modelPath }: { modelPath: string }) {
 }
 
 // preload 3d model
-useGLTF.preload("/models/inside-final.glb");
-useGLTF.preload("/models/outside-final.glb");
+useGLTF.preload("/models/inside.glb");
+useGLTF.preload("/models/outside.glb");
