@@ -1,0 +1,87 @@
+@startuml 03_Simulation_Flow
+title Simulation Activity Flow — Lung Sounds Tutor
+
+|#LightBlue|Student (User)|
+|#LightYellow|Simulation Page (Frontend)|
+|#LightGreen|StageDiagnosis Component|
+|#LightSalmon|StageOrdering Component|
+|#LightCoral|Firestore DB|
+
+start
+
+|Student (User)|
+:เข้าหน้า /simulation\n(ต้องผ่าน Pre-test ก่อน);
+
+|Simulation Page (Frontend)|
+:ตรวจสอบ preTestCompleted;
+
+if (preTestCompleted = true?) then (ใช่)
+  :แสดง Carousel สถานการณ์ (Scenario 1-3)\nพร้อมรูปภาพและคำอธิบาย;
+else (ไม่ใช่)
+  :Redirect กลับหน้าหลัก /;
+  stop
+endif
+
+|Student (User)|
+:เลือกสถานการณ์\n(กดปุ่ม Prev/Next Slide);
+:กดปุ่ม "เริ่มทำสื่อการเรียนรู้";
+
+|Simulation Page (Frontend)|
+:โหลดหน้า /simulation/[id]\n(Stage 1: StageDiagnosis);
+:Reset Scenario Store\n(ล้าง state จากรอบก่อน);
+:กำหนด ScenarioId;
+
+|StageDiagnosis Component|
+:แสดงข้อมูลผู้ป่วย\n(Patient Information);
+:แสดงรูปภาพผู้ป่วยพร้อม Droppable Zones;
+:แสดง Stethoscope (Draggable);
+:แสดงตัวเลือก Diagnosis;
+
+|Student (User)|
+:ลาก Stethoscope ไปวางบนปอด\n(Droppable Zone);
+
+|StageDiagnosis Component|
+:ตรวจจับ DragOver Event;
+:เล่นเสียงปอดจาก Zone นั้น\n(zone.audioUrl);
+
+|Student (User)|
+:ฟังเสียงปอด → วิเคราะห์;
+:เลือกคำตอบ Diagnosis (Multiple Choice);
+:กดปุ่ม "ตรวจคำตอบ";
+
+|StageDiagnosis Component|
+:เปรียบเทียบ selectedIndexes\nกับ correctDiagnosis;
+:แสดงผล:\n- เฉลยถูก → สีเขียว\n- เลือกผิด → สีแดง;
+:บันทึก Activity1Answers ใน Scenario Store;
+
+|Student (User)|
+:กดปุ่ม "ถัดไป →";
+
+|Simulation Page (Frontend)|
+:เปลี่ยน Stage เป็น 2\n(StageOrdering);
+
+|StageOrdering Component|
+:แสดงรายการ Nursing Interventions\n(สามารถลากเพื่อจัดเรียง);
+
+|Student (User)|
+:ลากจัดเรียงลำดับ\nความสำคัญทางการพยาบาล (Drag & Drop);
+:กดปุ่ม "ยืนยัน";
+
+|StageOrdering Component|
+:บันทึก Activity2FirstOrder ใน Scenario Store;
+:สร้าง ScenarioResult\n(scenarioId, activity1Answers,\nactivity2FirstOrder, completedAt);
+
+|Firestore DB|
+:บันทึก Simulation Result\n(saveSimulationResult);
+:อัปเดต UserProfile:\n- simulationCompleted = true;
+
+|Simulation Page (Frontend)|
+:เปลี่ยน Stage เป็น 3\n(StageSuccess);
+
+|Student (User)|
+:ดูหน้าสรุปผล Simulation สำเร็จ;
+:กดกลับหน้าหลัก\n→ ปลดล็อคปุ่ม "Post-test";
+
+stop
+
+@enduml

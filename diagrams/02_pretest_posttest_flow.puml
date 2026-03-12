@@ -1,0 +1,103 @@
+@startuml 02_PreTest_PostTest_Flow
+title Pre-test / Post-test Quiz Flow — Lung Sounds Tutor
+
+|#LightBlue|Student (User)|
+|#LightYellow|Quiz Page (Frontend)|
+|#LightGreen|useQuiz Hook|
+|#LightCoral|Firestore DB|
+
+start
+
+|Student (User)|
+:กดปุ่ม Pre-test หรือ Post-test\nจากหน้าหลัก;
+
+|Quiz Page (Frontend)|
+:ตรวจสอบว่าผู้ใช้ล็อกอินแล้ว\n(ProtectedRoute);
+
+|Firestore DB|
+:ตรวจสอบว่าเคยทำข้อสอบชุดนี้แล้วหรือไม่\n(getExamResult);
+
+|Quiz Page (Frontend)|
+:สุ่มเลือก Exam Set (Set 1 หรือ 2)\nด้วย Math.random();
+:แสดง Loading spinner;
+
+|useQuiz Hook|
+:โหลดชุดคำถามจาก ExamSet;
+:ตั้งค่า state:\n- currentQuestionIndex = 0\n- answers = []\n- isFinished = false;
+
+|Quiz Page (Frontend)|
+:แสดงหน้าถามข้อที่ 1 (QuestionCard);
+
+repeat
+
+  |Student (User)|
+  :อ่านคำถามและตัวเลือก;
+  :เลือกคำตอบ (Single หรือ Multiple choice);
+
+  |useQuiz Hook|
+  if (ประเภทคำถาม = Single Choice?) then (ใช่)
+    :บันทึกคำตอบที่เลือก\n(แทนที่คำตอบเดิม);
+  else (Multiple Choice)
+    if (เลือกซ้ำ?) then (ใช่)
+      :ยกเลิกการเลือก (Toggle off);
+    else (ไม่ใช่)
+      :เพิ่มคำตอบที่เลือก;
+    endif
+  endif
+
+  |Quiz Page (Frontend)|
+  :อัปเดต selectedOptions บน UI;
+
+  |Student (User)|
+  if (ต้องการไปข้อถัดไป?) then (ใช่)
+    :กดปุ่ม Next หรือ Pagination;
+
+    |useQuiz Hook|
+    if (index <= maxAccessQuestion?) then (ใช่)
+      :เลื่อนไปข้อถัดไป\n(currentQuestionIndex + 1);
+    else (ไม่ใช่)
+      :ไม่อนุญาตให้ข้ามข้อที่ยังไม่ตอบ;
+    endif
+  else (อยู่ข้อเดิม / ย้อนกลับ)
+    :ไปยังข้อที่ต้องการ (goToQuestion);
+  endif
+
+repeat while (ยังมีคำถามที่ยังไม่ตอบ?) is (มี)
+-> ตอบครบทุกข้อแล้ว;
+
+|Student (User)|
+:กดปุ่ม "ส่งคำตอบ" (Submit);
+
+|useQuiz Hook|
+if (ตอบครบทุกข้อ?) then (ใช่)
+  :คำนวณคะแนนรวม\n(calculateTotalScore);
+
+  |Firestore DB|
+  if (ยังไม่เคยบันทึกผล\n(preTestCompleted = false)?) then (ใช่)
+    :บันทึกผลสอบ\n(saveExamResult:\nsetId, answers, score, completedAt);
+    :อัปเดต UserProfile:\n- preTestCompleted / postTestCompleted = true\n- preTestScore / postTestScore = คะแนน;
+  else (เคยทำแล้ว)
+    :ไม่บันทึกซ้ำ (สำหรับ re-attempt);
+  endif
+
+  |Quiz Page (Frontend)|
+  :แสดงหน้าสรุปผล (ScoreSummary)\n→ คะแนน X / จำนวนข้อทั้งหมด;
+
+  |Student (User)|
+  :ดูผลคะแนน;
+
+  if (เป็น Pre-test?) then (ใช่)
+    :กดกลับหน้าหลัก\n→ ปลดล็อคปุ่ม "Simulation";
+  else (Post-test)
+    :กดกลับหน้าหลัก\n→ ปลดล็อคปุ่ม "Survey";
+  endif
+
+else (ยังตอบไม่ครบ)
+  |Quiz Page (Frontend)|
+  :แจ้ง Error / ไม่ส่ง;
+  :กลับไปทำต่อ;
+endif
+
+stop
+
+@enduml

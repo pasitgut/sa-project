@@ -11,7 +11,7 @@ const Navbar = () => {
   const { user, profile, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  
+
   // สร้าง State สำหรับตรวจจับการ Scroll
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -43,10 +43,10 @@ const Navbar = () => {
 
     const formattedDate = profile?.certificatedAt
       ? profile?.certificatedAt.toDate().toLocaleDateString("th-TH", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
       : "";
     try {
       await generateCertificate({
@@ -60,13 +60,12 @@ const Navbar = () => {
   };
 
   return (
-    <nav 
+    <nav
       // เปลี่ยนจาก relative เป็น fixed top-0 left-0 w-full z-[100]
       // เพิ่มเงื่อนไขว่าถ้า isScrolled = true ให้ใส่พื้นหลังสีขาวและเงา (shadow-md)
       // เพิ่ม transition-all duration-300 ให้การเปลี่ยนสีดูนุ่มนวลขึ้น
-      className={`flex justify-between items-center py-4 px-6 md:px-8 fixed top-0 left-0 w-full z-[100] transition-all duration-300 ${
-        isScrolled ? "bg-white shadow-md" : "bg-transparent"
-      }`}
+      className={`flex justify-between items-center py-4 px-6 md:px-8 fixed top-0 left-0 w-full z-[100] transition-all duration-300 ${isScrolled ? "bg-white shadow-md" : "bg-transparent"
+        }`}
     >
       {/* Logo */}
       <Link href="/" className="flex items-center">
@@ -92,6 +91,12 @@ const Navbar = () => {
         )}
         <Link href="/about" className="hover:underline hover:font-bold">
           About us
+        </Link>
+        <Link href="/air-quality" className="hover:underline hover:font-bold">
+          Air Quality
+        </Link>
+        <Link href="/pubmed" className="hover:underline hover:font-bold">
+          Research
         </Link>
 
         {/* User Section */}
@@ -154,6 +159,12 @@ const Navbar = () => {
           )}
           <Link href="/about" onClick={() => setMobileOpen(false)}>
             About us
+          </Link>
+          <Link href="/air-quality" onClick={() => setMobileOpen(false)}>
+            Air Quality
+          </Link>
+          <Link href="/pubmed" onClick={() => setMobileOpen(false)}>
+            Research
           </Link>
 
           <div className="border-t pt-4 flex flex-col gap-3">

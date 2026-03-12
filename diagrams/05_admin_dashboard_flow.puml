@@ -1,0 +1,108 @@
+@startuml 05_Admin_Dashboard_Flow
+title Admin Dashboard Flow — Lung Sounds Tutor
+
+|#LightSalmon|Admin User|
+|#LightYellow|Admin Page (Frontend)|
+|#LightGreen|Firebase Auth|
+|#LightCoral|Firestore DB|
+
+start
+
+|Admin User|
+:เข้าหน้า /admin;
+
+|Admin Page (Frontend)|
+:ตรวจสอบสถานะ Auth\n(useAuth → loading?);
+
+if (authLoading?) then (ใช่)
+  :แสดง Loading spinner;
+endif
+
+if (เข้าสู่ระบบด้วย Admin Email แล้ว?) then (ใช่)
+  :แสดง Admin Dashboard Content;
+else (ยังไม่ได้ Login)
+  :แสดง AdminLoginForm;
+
+  |Admin User|
+  :กรอก Email และ Password;
+  :กดปุ่ม "เข้าสู่ระบบ";
+
+  |Firebase Auth|
+  :signInWithEmailAndPassword;
+
+  if (Login สำเร็จ และ Email = ADMIN_EMAIL?) then (ใช่)
+    |Admin Page (Frontend)|
+    :แสดง Admin Dashboard Content;
+  else (Login ล้มเหลว)
+    |Admin Page (Frontend)|
+    :แสดง Error "Email หรือ Password ไม่ถูกต้อง";
+    stop
+  endif
+endif
+
+|Firestore DB|
+:ดึงข้อมูลแบบ Parallel:\n- getAllUsers()\n- getAllExamResults()\n- getAllSimulationResults()\n- getAllSurveyResults();
+
+|Admin Page (Frontend)|
+:แสดง Summary Statistics Cards:\n- ผู้ใช้ทั้งหมด\n- ทำ Pre-test (avg score)\n- ทำ Simulation\n- ทำ Post-test (avg score)\n- ทำ Survey;
+
+|Admin User|
+:เลือก Tab ที่ต้องการดู;
+
+if (Tab = Users?) then (ใช่)
+  |Admin Page (Frontend)|
+  :แสดงตารางผู้ใช้\n(ชื่อ, อีเมล, ชั้นปี, สถานะแต่ละขั้นตอน);
+  :รองรับ Search Filter\n(ค้นหาชื่อ/อีเมล);
+else if (Tab = Exams?) then (ใช่)
+  |Admin Page (Frontend)|
+  :แสดงตารางผลสอบพร้อม Expand\n(คะแนน, ข้อ, คำตอบ, เฉลย);
+else if (Tab = Simulations?) then (ใช่)
+  |Admin Page (Frontend)|
+  :แสดงตาราง Simulation Results\n(Scenario, Activity1/2 Answers);
+else (Tab = Surveys)
+  |Admin Page (Frontend)|
+  :แสดงตาราง Survey Results\n(ความมั่นใจ, ความพึงพอใจ, ข้อเสนอแนะ);
+endif
+
+|Admin User|
+:ต้องการ Export ข้อมูล?;
+
+if (Export CSV?) then (ใช่)
+  |Admin Page (Frontend)|
+  :เลือก Export แบบใด:;
+
+  if (Export Tab ปัจจุบัน?) then (ใช่)
+    :สร้างไฟล์ CSV\n(formatXxxForCSV + exportToCSV);
+  else (Export ทั้งหมด)
+    :Export CSV ทั้ง 4 ชุดพร้อมกัน\n(Users, Exams, Simulations, Surveys)\nด้วย setTimeout interval;
+  endif
+
+  |Admin User|
+  :ดาวน์โหลดไฟล์ CSV ✓;
+else (ไม่ Export)
+endif
+
+|Admin User|
+:ต้องการ Refresh ข้อมูล?;
+
+if (กดปุ่ม Refresh?) then (ใช่)
+  |Firestore DB|
+  :ดึงข้อมูลใหม่อีกครั้ง;
+
+  |Admin Page (Frontend)|
+  :อัปเดต UI;
+else (ไม่)
+endif
+
+|Admin User|
+:กดปุ่ม "ออกจากระบบ";
+
+|Firebase Auth|
+:firebaseSignOut;
+
+|Admin Page (Frontend)|
+:แสดง AdminLoginForm อีกครั้ง;
+
+stop
+
+@enduml

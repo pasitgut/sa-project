@@ -1,0 +1,76 @@
+@startuml 04_Survey_And_Certificate_Flow
+title Survey & Certificate Generation Flow — Lung Sounds Tutor
+
+|#LightBlue|Student (User)|
+|#LightYellow|Survey Page (Frontend)|
+|#LightCoral|Firestore DB|
+|#LightGreen|Certificate Generator|
+
+start
+
+|Student (User)|
+:กดปุ่ม "Survey"\nจากหน้าหลัก (ปลดล็อคหลัง Post-test);
+
+|Survey Page (Frontend)|
+:ตรวจสอบสิทธิ์:\n- postTestCompleted = true ?;
+
+if (postTestCompleted = false?) then (ใช่)
+  :Redirect กลับหน้าหลัก /;
+  stop
+else (ผ่าน)
+endif
+
+if (surveyCompleted แล้ว?) then (ใช่)
+  :Redirect กลับหน้าหลัก /\n(ทำได้ครั้งเดียว);
+  stop
+else (ยังไม่ได้ทำ)
+endif
+
+|Survey Page (Frontend)|
+:แสดงแบบประเมินผล:;
+:ส่วนที่ 1: แบบสอบถามระดับความมั่นใจ\n(5 ข้อ, ระดับ 1-5);
+:ส่วนที่ 2: ความพึงพอใจต่อ Web Game\n(10 ข้อ, ระดับ 1-5);
+:ช่องข้อเสนอแนะอื่นๆ (Optional);
+
+|Student (User)|
+:ประเมินระดับความมั่นใจ (5 ข้อ);
+:ประเมินความพึงพอใจ (10 ข้อ);
+:พิมพ์ข้อเสนอแนะ (ถ้ามี);
+:กดปุ่ม "ส่งแบบประเมิน";
+
+|Survey Page (Frontend)|
+if (ตอบครบทุกข้อ?\n(ไม่มีคะแนน = 0)) then (ครบ)
+  :แสดงสถานะ Saving...;
+else (ยังไม่ครบ)
+  :Alert "กรุณาตอบแบบสอบถามให้ครบทุกข้อ";
+  :กลับไปแก้ไข;
+  stop
+endif
+
+|Firestore DB|
+:บันทึกผลแบบสอบถาม\n(saveSurveyResult:\nconfidence[], satisfaction[], comment);
+:อัปเดต UserProfile:\n- surveyCompleted = true\n- certificatedAt = ปัจจุบัน;
+
+|Survey Page (Frontend)|
+:แสดงหน้า "ส่งแบบประเมินเรียบร้อยแล้ว"\n+ ปุ่ม "ดาวน์โหลดเกียรติบัตร";
+
+|Student (User)|
+:กดปุ่ม "ดาวน์โหลดเกียรติบัตร";
+
+|Certificate Generator|
+:ดึงข้อมูล:\n- recipientName (displayName)\n- dateText (certificatedAt)\n- backgroundSrc (certificate-template.png);
+:วาดเกียรติบัตรบน Canvas\n(generateCertificate);
+:Export เป็นไฟล์ PNG;
+
+|Student (User)|
+:ดาวน์โหลดเกียรติบัตร ✓;
+
+|Survey Page (Frontend)|
+:แสดงปุ่ม "กลับหน้าหลัก";
+
+|Student (User)|
+:กดกลับหน้าหลัก;
+
+stop
+
+@enduml

@@ -1,0 +1,91 @@
+@startuml 01_User_Login_Flow
+title User Login & Registration Flow — Lung Sounds Tutor
+
+|#LightBlue|User|
+|#LightYellow|Browser / Frontend|
+|#LightGreen|Firebase Auth|
+|#LightCoral|Firestore DB|
+
+start
+
+|User|
+:เข้าหน้า Login (/login);
+
+|Browser / Frontend|
+:แสดงหน้า Login\n(โลโก้ + ปุ่ม Google + Checkbox เงื่อนไข);
+
+|User|
+:อ่านเงื่อนไขการใช้งาน\n(กดเปิด Modal เงื่อนไข)?;
+
+if (ต้องการอ่านเงื่อนไข?) then (ใช่)
+  |Browser / Frontend|
+  :แสดง Modal เงื่อนไขการใช้งาน\n(Terms & Conditions);
+
+  |User|
+  :อ่านเงื่อนไขและกด\n"ฉันอ่านเข้าใจและยอมรับเงื่อนไข";
+
+  |Browser / Frontend|
+  :ปิด Modal + ติ๊ก Checkbox อัตโนมัติ;
+else (ไม่ใช่)
+  |User|
+  :ติ๊ก Checkbox ยอมรับเงื่อนไขด้วยตนเอง;
+endif
+
+|User|
+:กดปุ่ม "LOGIN WITH GOOGLE";
+
+|Firebase Auth|
+:เปิด Google Sign-In Popup;
+:รอผู้ใช้เลือก Google Account;
+
+|User|
+:เลือก Google Account;
+
+|Firebase Auth|
+:ยืนยันตัวตนกับ Google;
+
+if (Sign-in สำเร็จ?) then (ใช่)
+  |Firebase Auth|
+  :ดึงข้อมูล User\n(email, displayName, photoURL);
+
+  |Browser / Frontend|
+  if (Email ลงท้ายด้วย @kkumail.com?) then (ใช่)
+    |Firestore DB|
+    :ตรวจสอบว่ามี UserProfile อยู่แล้วหรือไม่?;
+
+    if (มี Profile แล้ว?) then (ใช่)
+      :โหลด UserProfile ที่มีอยู่;
+    else (ไม่มี)
+      :สร้าง UserProfile ใหม่\n(email, displayName, photoURL);
+    endif
+
+    |Browser / Frontend|
+    :โหลด Profile และตรวจสอบ\n"profile.year" มีหรือไม่?;
+
+    if (มี year แล้ว?) then (ใช่)
+      :Redirect ไปหน้าหลัก /;
+    else (ไม่มี)
+      :Redirect ไปหน้าเลือกชั้นปี /year-select;
+    endif
+
+  else (ไม่ใช่ @kkumail.com)
+    |Firebase Auth|
+    :Sign out ทันที;
+
+    |Browser / Frontend|
+    :แสดง Error:\n"กรุณาใช้อีเมล @kkumail.com เท่านั้น";
+    stop
+  endif
+
+else (ไม่ใช่ / ยกเลิก)
+  |Browser / Frontend|
+  :แสดง Error:\n"เกิดข้อผิดพลาดในการเข้าสู่ระบบ";
+  stop
+endif
+
+|User|
+:เข้าสู่ระบบสำเร็จ ✓;
+
+stop
+
+@enduml
